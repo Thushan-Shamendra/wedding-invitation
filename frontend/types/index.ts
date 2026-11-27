@@ -47,6 +47,7 @@ export interface Wedding {
   invitationHeading?: string;
   personalGuestGreeting?: string;
   invitationMessage?: string;
+  invitationImage?: string;
   footerMessage?: string;
   websiteStatus?: "draft" | "published";
   ceremonyVenueName?: string;

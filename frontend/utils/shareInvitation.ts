@@ -3,16 +3,7 @@
  * and sharing URLs for WhatsApp, SMS, and Native Web Share.
  */
 
-export function getInvitationUrl(token: string): string {
-  const baseUrl =
-    process.env.NEXT_PUBLIC_APP_URL ||
-    (typeof window !== "undefined" && window.location.origin
-      ? window.location.origin
-      : "http://localhost:3000");
-
-  const cleanBase = baseUrl.replace(/\/+$/, "");
-  return `${cleanBase}/invite/${encodeURIComponent(token)}`;
-}
+export { getInvitationUrl } from "./invitation";
 
 /**
  * Normalizes phone numbers for WhatsApp API (wa.me/NUMBER).
@@ -60,7 +51,7 @@ export interface BuildInvitationMessageParams {
  * We would love to celebrate our special day with you.
  *
  * View your personal invitation:
- * https://ourwedding.com/invite/kasun-perera-xxxx
+ * https://ourwedding.com/?token=kasun-perera-xxxx
  *
  * We look forward to celebrating with you ❤️
  */

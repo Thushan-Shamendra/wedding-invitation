@@ -91,6 +91,7 @@ const weddingSchema = new mongoose.Schema(
       trim: true,
       maxlength: [3000, "Invitation message cannot exceed 3000 characters"],
     },
+    invitationImage: { type: String, default: "" },
     footerMessage: {
       type: String,
       default: "",

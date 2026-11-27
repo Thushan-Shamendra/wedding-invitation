@@ -3,60 +3,104 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import {
+  AlertCircle, Calendar, CalendarCheck2, Check, CheckCircle2,
+  Edit3, Heart, MessageCircle, MessageSquare, Users, Utensils, XCircle,
+} from "lucide-react";
 import { guestService } from "@/services/guestService";
 import { rsvpService } from "@/services/rsvpService";
 import { weddingService } from "@/services/weddingService";
 import { PublicGuestInvitation, PublicRSVP, Wedding } from "@/types";
-import {
-  Sparkles,
-  Users,
-  Heart,
-  AlertCircle,
-  CheckCircle2,
-  XCircle,
-  Utensils,
-  MessageSquare,
-  ArrowRight,
-  Check,
-  Edit3,
-  CalendarCheck2,
-  Calendar,
-  Share2,
-} from "lucide-react";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { Toast } from "@/components/ui/Toast";
 import { MusicPlayer } from "@/components/wedding/MusicPlayer";
-import {
-  DEFAULT_THEME,
-  HEADING_FONT_MAP,
-  BODY_FONT_MAP,
-  ThemeStyle,
-} from "@/utils/theme";
+import { DEFAULT_THEME, HEADING_FONT_MAP, BODY_FONT_MAP, ThemeStyle } from "@/utils/theme";
+import { getInvitationUrl, getWeddingPath } from "@/utils/invitation";
+import styles from "./invitation.module.css";
+
+function InvitationFrame({ children, style }: {
+  children: React.ReactNode;
+  style?: React.CSSProperties;
+}) {
+  return (
+    <main className={styles.stage} style={style}>
+      <div className={styles.ambientTop} aria-hidden="true" />
+      <div className={styles.ambientBottom} aria-hidden="true" />
+      <article className={styles.card}>
+        <div className={styles.topLeft} aria-hidden="true" />
+        <div className={styles.topRight} aria-hidden="true" />
+        <div className={styles.bottomLeft} aria-hidden="true" />
+        <div className={styles.bottomRight} aria-hidden="true" />
+        <div className={styles.topArch} aria-hidden="true" />
+        <div className={styles.bottomArch} aria-hidden="true" />
+        <div className={styles.content}>{children}</div>
+      </article>
+    </main>
+  );
+}
+
+function RingsCrest() {
+  return (
+    <svg className={styles.crest} viewBox="0 0 120 82" fill="none" aria-hidden="true">
+      <path d="M60 17c-12-7-4-15 0-9 4-6 12 2 0 9Z" fill="currentColor" />
+      <g stroke="currentColor" strokeWidth="1.8">
+        <circle cx="51" cy="43" r="16" />
+        <circle cx="70" cy="43" r="16" />
+        <path d="M31 70C15 62 10 46 15 28M89 70c16-8 21-24 16-42" />
+      </g>
+      <g fill="currentColor">
+        <ellipse cx="15" cy="32" rx="2.4" ry="5" transform="rotate(-20 15 32)" />
+        <ellipse cx="12" cy="44" rx="2.4" ry="5" transform="rotate(-38 12 44)" />
+        <ellipse cx="22" cy="40" rx="2.4" ry="5" transform="rotate(25 22 40)" />
+        <ellipse cx="17" cy="56" rx="2.4" ry="5" transform="rotate(-52 17 56)" />
+        <ellipse cx="26" cy="52" rx="2.4" ry="5" transform="rotate(25 26 52)" />
+        <ellipse cx="27" cy="66" rx="2.4" ry="5" transform="rotate(-65 27 66)" />
+        <ellipse cx="105" cy="32" rx="2.4" ry="5" transform="rotate(20 105 32)" />
+        <ellipse cx="108" cy="44" rx="2.4" ry="5" transform="rotate(38 108 44)" />
+        <ellipse cx="98" cy="40" rx="2.4" ry="5" transform="rotate(-25 98 40)" />
+        <ellipse cx="103" cy="56" rx="2.4" ry="5" transform="rotate(52 103 56)" />
+        <ellipse cx="94" cy="52" rx="2.4" ry="5" transform="rotate(-25 94 52)" />
+        <ellipse cx="93" cy="66" rx="2.4" ry="5" transform="rotate(65 93 66)" />
+      </g>
+    </svg>
+  );
+}
+
+function BotanicalFlourish() {
+  return (
+    <svg className={styles.flourish} viewBox="0 0 90 28" fill="none" aria-hidden="true">
+      <path d="M9 23C31 24 48 8 79 7" stroke="currentColor" strokeWidth="1.3" />
+      <g fill="currentColor">
+        <ellipse cx="27" cy="15" rx="2.5" ry="7" transform="rotate(24 27 15)" />
+        <ellipse cx="39" cy="9" rx="2.5" ry="7" transform="rotate(34 39 9)" />
+        <ellipse cx="52" cy="6" rx="2.3" ry="6" transform="rotate(46 52 6)" />
+        <ellipse cx="65" cy="5" rx="2.2" ry="5" transform="rotate(55 65 5)" />
+        <ellipse cx="37" cy="21" rx="2.5" ry="7" transform="rotate(-62 37 21)" />
+        <ellipse cx="51" cy="16" rx="2.5" ry="7" transform="rotate(-65 51 16)" />
+        <ellipse cx="66" cy="13" rx="2.3" ry="6" transform="rotate(-70 66 13)" />
+        <ellipse cx="79" cy="7" rx="2" ry="4" transform="rotate(82 79 7)" />
+      </g>
+    </svg>
+  );
+}
 
 export default function PublicInvitationPage() {
   const params = useParams();
   const token = params?.token as string;
-
   const [loading, setLoading] = useState(true);
   const [guest, setGuest] = useState<PublicGuestInvitation | null>(null);
   const [wedding, setWedding] = useState<Wedding | null>(null);
   const [notFound, setNotFound] = useState(false);
-
-  // Form states
   const [attendanceStatus, setAttendanceStatus] = useState<"attending" | "declined">("attending");
-  const [numberOfGuests, setNumberOfGuests] = useState<number>(1);
-  const [mealPreference, setMealPreference] = useState<string>("Standard");
-  const [customMeal, setCustomMeal] = useState<string>("");
-  const [message, setMessage] = useState<string>("");
-
-  // Existing response states
+  const [numberOfGuests, setNumberOfGuests] = useState(1);
+  const [mealPreference, setMealPreference] = useState("Standard");
+  const [customMeal, setCustomMeal] = useState("");
+  const [message, setMessage] = useState("");
   const [hasPreviousRsvp, setHasPreviousRsvp] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submittedSuccess, setSubmittedSuccess] = useState(false);
   const [submittedData, setSubmittedData] = useState<PublicRSVP | null>(null);
-
-  // Toast
   const [toast, setToast] = useState<{
     show: boolean;
     message: string;
@@ -69,7 +113,6 @@ export default function PublicInvitationPage() {
       setLoading(false);
       return;
     }
-
     const fetchInvitationAndRsvp = async () => {
       try {
         setLoading(true);
@@ -78,18 +121,13 @@ export default function PublicInvitationPage() {
           rsvpService.getRSVPByInvitationToken(token).catch(() => null),
           weddingService.getWeddingDetails().catch(() => null),
         ]);
-
         setGuest(guestData);
-        if (weddingData) {
-          setWedding(weddingData);
-        }
-
+        if (weddingData) setWedding(weddingData);
         if (rsvpData) {
           setHasPreviousRsvp(true);
           setAttendanceStatus(rsvpData.attendanceStatus);
           setNumberOfGuests(rsvpData.numberOfGuests || 1);
           setMessage(rsvpData.message || "");
-
           const standardMeals = ["Standard", "Vegetarian", "Vegan", "Halal", "Gluten-Free"];
           if (rsvpData.mealPreference && standardMeals.includes(rsvpData.mealPreference)) {
             setMealPreference(rsvpData.mealPreference);
@@ -99,7 +137,6 @@ export default function PublicInvitationPage() {
           } else {
             setMealPreference("Standard");
           }
-
           setSubmittedData(rsvpData);
         }
       } catch (err) {
@@ -109,49 +146,32 @@ export default function PublicInvitationPage() {
         setLoading(false);
       }
     };
-
     fetchInvitationAndRsvp();
   }, [token]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!guest) return;
-
     try {
       setSubmitting(true);
-
-      const finalMealPreference =
-        attendanceStatus === "attending"
-          ? mealPreference === "Other"
-            ? customMeal.trim() || "Other"
-            : mealPreference
-          : "";
-
-      const payload = {
+      const finalMealPreference = attendanceStatus === "attending"
+        ? mealPreference === "Other" ? customMeal.trim() || "Other" : mealPreference
+        : "";
+      const res = await rsvpService.submitRSVP(token, {
         attendanceStatus,
         numberOfGuests: attendanceStatus === "attending" ? numberOfGuests : 0,
         mealPreference: finalMealPreference,
         message: message.trim(),
-      };
-
-      const res = await rsvpService.submitRSVP(token, payload);
-
+      });
       setSubmittedData(res.data);
       setHasPreviousRsvp(true);
       setSubmittedSuccess(true);
-      setToast({
-        show: true,
-        message: res.message || "Your RSVP has been submitted successfully!",
-        type: "success",
-      });
-    } catch (err: any) {
+      setToast({ show: true, message: res.message || "Your RSVP has been submitted successfully!", type: "success" });
+    } catch (err: unknown) {
       console.error("Failed to submit RSVP:", err);
       setToast({
         show: true,
-        message:
-          err.response?.data?.message ||
-          err.message ||
-          "Failed to submit your RSVP. Please try again.",
+        message: err instanceof Error ? err.message : "Failed to submit your RSVP. Please try again.",
         type: "error",
       });
     } finally {
@@ -161,105 +181,52 @@ export default function PublicInvitationPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen w-full flex items-center justify-center p-6 bg-[#F8F6F1]">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 border-2 border-[#C9A96E] border-t-transparent rounded-full animate-spin" />
-          <p className="text-xs uppercase tracking-widest text-[#746E66]">
-            Loading Invitation...
-          </p>
+      <InvitationFrame>
+        <div className={styles.emptyState} role="status">
+          <RingsCrest />
+          <span className={styles.spinner} />
+          <p className={styles.eyebrow}>Opening your invitation</p>
         </div>
-      </div>
+      </InvitationFrame>
     );
   }
 
-  if (wedding && (wedding.personalInvitationEnabled === false || wedding.personalizedInvitationsEnabled === false)) {
-    return (
-      <div className="min-h-screen w-full flex items-center justify-center p-6 bg-[#F8F6F1] text-[#26231F]">
-        <div className="w-full max-w-md bg-white rounded-3xl border border-[#E8E3DA] p-8 sm:p-10 shadow-sm text-center space-y-4">
-          <div className="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mx-auto">
-            <AlertCircle className="w-7 h-7" />
-          </div>
-
-          <h1 className="text-2xl font-serif font-semibold text-[#26231F]">
-            Personal Invitations Unavailable
-          </h1>
-
-          <p className="text-sm text-[#746E66] leading-relaxed">
-            Personal invitations are currently unavailable. Please check back later or contact the couple directly.
-          </p>
-
-          <div className="pt-4">
-            <Link
-              href="/"
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-[#E8E3DA] bg-[#F8F6F1] hover:bg-[#EFEAE1] text-xs font-medium text-[#26231F] transition-colors"
-            >
-              <span>Go to Wedding Home</span>
-            </Link>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (notFound || !guest) {
-    return (
-      <div className="min-h-screen w-full flex items-center justify-center p-6 bg-[#F8F6F1] text-[#26231F]">
-        <div className="w-full max-w-md bg-white rounded-3xl border border-[#E8E3DA] p-8 sm:p-10 shadow-sm text-center space-y-4">
-          <div className="w-14 h-14 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center mx-auto">
-            <AlertCircle className="w-7 h-7" />
-          </div>
-
-          <h1 className="text-2xl font-serif font-semibold text-[#26231F]">
-            Invitation Not Found
-          </h1>
-
-          <p className="text-sm text-[#746E66] leading-relaxed">
-            The invitation link may be invalid or no longer available.
-          </p>
-
-          <div className="pt-4">
-            <Link
-              href="/"
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-[#E8E3DA] bg-[#F8F6F1] hover:bg-[#EFEAE1] text-xs font-medium text-[#26231F] transition-colors"
-            >
-              <span>Go to Wedding Home</span>
-            </Link>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  const guestCountOptions = Array.from(
-    { length: guest.maximumGuests },
-    (_, i) => ({
-      label: `${i + 1} Guest${i + 1 > 1 ? "s" : ""}`,
-      value: String(i + 1),
-    })
+  const invitationsUnavailable = wedding && (
+    wedding.personalInvitationEnabled === false || wedding.personalizedInvitationsEnabled === false
   );
+  if (invitationsUnavailable || notFound || !guest) {
+    return (
+      <InvitationFrame>
+        <div className={styles.emptyState}>
+          <RingsCrest />
+          <AlertCircle className={styles.stateIcon} />
+          <h1>{invitationsUnavailable ? "Personal Invitations Unavailable" : "Invitation Not Found"}</h1>
+          <p>{invitationsUnavailable
+            ? "Personal invitations are currently unavailable. Please check back later or contact the couple directly."
+            : "The invitation link may be invalid or no longer available."}</p>
+          <Link href="/" className={styles.outlineButton}>Go to Wedding Home</Link>
+        </div>
+      </InvitationFrame>
+    );
+  }
 
-  // Dynamic invitation message texts from MongoDB
-  const greetingTemplate =
-    wedding?.personalGuestGreeting?.trim() || "Dear {{guestName}},";
-  const displayedGreeting = guest
-    ? greetingTemplate.replace(/\{\{\s*guestName\s*\}\}/g, guest.name)
-    : "";
-
-  const displayedHeading =
-    wedding?.invitationHeading?.trim() || "We're Getting Married";
-
-  const displayedMessage =
-    wedding?.invitationMessage?.trim() ||
-    "You are warmly invited to celebrate our special wedding day with us.";
-
+  const guestCountOptions = Array.from({ length: guest.maximumGuests }, (_, i) => ({
+    label: `${i + 1} Guest${i + 1 > 1 ? "s" : ""}${guest.maximumGuests === 1 ? " (Solo Invitation)" : ""}`,
+    value: String(i + 1),
+  }));
+  const greetingTemplate = wedding?.personalGuestGreeting?.trim() || "Dear {{guestName}},";
+  const displayedGreeting = greetingTemplate.replace(/\{\{\s*guestName\s*\}\}/g, guest.name);
+  const displayedHeading = wedding?.invitationHeading?.trim() || "We're Getting Married";
+  const displayedMessage = wedding?.invitationMessage?.trim()
+    || "We warmly invite you to celebrate our special day with us, as we begin a new chapter together.";
   const bName = wedding?.brideName?.trim();
   const gName = wedding?.groomName?.trim();
-  const coupleNames =
-    bName && gName ? `${bName} & ${gName}` : bName || gName || "";
-
+  const coupleNames = bName && gName ? `${bName} & ${gName}` : bName || gName || "";
   const displayedFooterMessage = wedding?.footerMessage?.trim() || "";
-
-  // Dynamic theme values from MongoDB
+  const date = wedding?.weddingDate ? new Date(wedding.weddingDate) : null;
+  const formattedDate = date && !Number.isNaN(date.getTime())
+    ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(date)
+    : wedding?.weddingDate;
   const theme = {
     primaryColor: wedding?.primaryColor || DEFAULT_THEME.primaryColor,
     secondaryColor: wedding?.secondaryColor || DEFAULT_THEME.secondaryColor,
@@ -269,530 +236,166 @@ export default function PublicInvitationPage() {
     bodyFont: wedding?.bodyFont || DEFAULT_THEME.bodyFont,
     themeStyle: (wedding?.themeStyle as ThemeStyle) || DEFAULT_THEME.themeStyle,
   };
-
-  const headingFontFamily =
-    HEADING_FONT_MAP[theme.headingFont] || "Georgia, serif";
-  const bodyFontFamily =
-    BODY_FONT_MAP[theme.bodyFont] || "sans-serif";
+  const invitationStyle = {
+    "--invite-accent": theme.primaryColor,
+    "--invite-secondary": theme.secondaryColor,
+    "--invite-background": theme.backgroundColor,
+    "--invite-ink": theme.textColor,
+    "--invite-heading": HEADING_FONT_MAP[theme.headingFont] || "Georgia, serif",
+    "--invite-body": BODY_FONT_MAP[theme.bodyFont] || "sans-serif",
+  } as React.CSSProperties;
 
   const handleWhatsAppShare = () => {
-    if (typeof window === "undefined") return;
-    const invUrl = window.location.href;
     const coupleText = coupleNames ? `${coupleNames}'s` : "our";
-    const text = `You're invited to ${coupleText} wedding 💍\n\nView your personal invitation:\n${invUrl}`;
-    const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
-    window.open(waUrl, "_blank", "noopener,noreferrer");
+    const text = `You're invited to ${coupleText} wedding 💍\n\nView your personal invitation:\n${getInvitationUrl(token)}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
   };
 
   return (
-    <div
-      className="min-h-screen w-full flex flex-col items-center justify-center py-10 px-4 sm:px-6 lg:px-8 transition-colors duration-200"
-      style={{
-        backgroundColor: theme.backgroundColor,
-        color: theme.textColor,
-        fontFamily: bodyFontFamily,
-      }}
-    >
-      <div
-        className={`w-full max-w-xl bg-white p-6 sm:p-10 lg:p-12 relative overflow-hidden space-y-8 transition-all duration-200 ${
-          theme.themeStyle === "luxury"
-            ? "rounded-3xl border shadow-md"
-            : theme.themeStyle === "classic"
-            ? "rounded-2xl border-2 border-double shadow-xs"
-            : theme.themeStyle === "modern"
-            ? "rounded-xl border shadow-sm"
-            : "rounded-2xl border shadow-none"
-        }`}
-        style={{ borderColor: theme.secondaryColor }}
-      >
-        {/* Luxury Top Gradient Accent */}
-        {theme.themeStyle === "luxury" && (
-          <div
-            className="absolute top-0 left-0 right-0 h-1.5"
-            style={{
-              background: `linear-gradient(to right, transparent, ${theme.primaryColor}, transparent)`,
-            }}
-          />
+    <InvitationFrame style={invitationStyle}>
+      <header className={styles.header}>
+        <RingsCrest />
+        <p className={styles.eyebrow}>{displayedHeading}</p>
+        <h1>{displayedGreeting}</h1>
+        {(coupleNames || formattedDate) && (
+          <div className={styles.coupleDetails}>
+            {coupleNames && <p>{coupleNames}</p>}
+            {formattedDate && <span><Calendar aria-hidden="true" /><time dateTime={wedding?.weddingDate}>{formattedDate}</time></span>}
+          </div>
         )}
-
-        {/* Invitation Top Header */}
-        <div className="text-center space-y-4">
-          <div
-            className="inline-flex items-center justify-center w-14 h-14 rounded-full shadow-xs"
-            style={{
-              backgroundColor: `${theme.primaryColor}15`,
-              color: theme.primaryColor,
-              borderColor: theme.secondaryColor,
-              borderWidth: 1,
-            }}
-          >
-            <Sparkles className="w-6 h-6" />
-          </div>
-
-          <div>
-            <span
-              className="text-[11px] uppercase tracking-widest font-semibold block"
-              style={{ color: theme.primaryColor }}
-            >
-              {displayedHeading}
-            </span>
-            <h1
-              className="text-3xl sm:text-4xl font-medium tracking-tight mt-1"
-              style={{
-                fontFamily: headingFontFamily,
-                color: theme.textColor,
-              }}
-            >
-              {displayedGreeting}
-            </h1>
-          </div>
-
-          {/* Couple Names & Date */}
-          {(coupleNames || wedding?.weddingDate) && (
-            <div className="space-y-0.5">
-              {coupleNames && (
-                <p
-                  className="text-base font-semibold"
-                  style={{
-                    fontFamily: headingFontFamily,
-                    color: theme.textColor,
-                  }}
-                >
-                  {coupleNames}
-                </p>
-              )}
-              {wedding?.weddingDate && (
-                <p
-                  className="text-xs font-medium flex items-center justify-center gap-1"
-                  style={{ color: theme.primaryColor }}
-                >
-                  <Calendar className="w-3.5 h-3.5" style={{ color: theme.primaryColor }} />
-                  <span>{wedding.weddingDate}</span>
-                </p>
-              )}
-            </div>
-          )}
-
-          {/* Formal Invitation Message from MongoDB */}
-          <div
-            className="rounded-2xl p-5 text-sm leading-relaxed whitespace-pre-line text-center"
-            style={{
-              backgroundColor: `${theme.secondaryColor}18`,
-              borderColor: theme.secondaryColor,
-              borderWidth: 1,
-              fontFamily:
-                theme.themeStyle === "classic" || theme.themeStyle === "luxury"
-                  ? headingFontFamily
-                  : bodyFontFamily,
-              fontStyle:
-                theme.themeStyle === "classic" || theme.themeStyle === "luxury"
-                  ? "italic"
-                  : "normal",
-            }}
-          >
-            {displayedMessage}
-          </div>
-
-          {/* Personalized Note for this specific guest if present */}
-          {guest.personalMessage && (
-            <div
-              className="bg-white rounded-2xl p-4 text-xs italic leading-relaxed text-left border"
-              style={{ borderColor: theme.secondaryColor }}
-            >
-              <span
-                className="text-[10px] uppercase font-bold not-italic block mb-1"
-                style={{ color: theme.primaryColor }}
-              >
-                Personal Note from Couple:
-              </span>
-              "{guest.personalMessage}"
-            </div>
-          )}
-
-          {/* Guest Allocation Pill */}
-          <div
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-medium border"
-            style={{
-              backgroundColor: `${theme.secondaryColor}15`,
-              borderColor: theme.secondaryColor,
-            }}
-          >
-            <Users className="w-4 h-4" style={{ color: theme.primaryColor }} />
-            <span>
-              Invitation Allowance:{" "}
-              <strong style={{ color: theme.primaryColor }}>
-                Up to {guest.maximumGuests} guest{guest.maximumGuests > 1 ? "s" : ""}
-              </strong>
-            </span>
-          </div>
-
-          {/* Footer Message / Closing */}
-          {displayedFooterMessage && (
-            <p
-              className="text-xs font-medium italic pt-1"
-              style={{
-                fontFamily: headingFontFamily,
-                color: theme.textColor,
-                opacity: 0.8,
-              }}
-            >
-              {displayedFooterMessage}
-            </p>
-          )}
+        <p className={styles.invitationMessage}>{displayedMessage}</p>
+        {guest.personalMessage && (
+          <aside className={styles.personalNote}>
+            <span>A personal note from the couple</span>
+            <p>{guest.personalMessage}</p>
+          </aside>
+        )}
+        <div className={styles.heartDivider} aria-hidden="true"><Heart /></div>
+        <div className={styles.allowance}>
+          <Users aria-hidden="true" />
+          <span>Invitation Allowance: <strong>Up to {guest.maximumGuests} Guest{guest.maximumGuests > 1 ? "s" : ""}</strong></span>
         </div>
+        {displayedFooterMessage && <p className={styles.closing}>{displayedFooterMessage}</p>}
+      </header>
 
-        {/* Decorative Divider */}
-        <div className="flex items-center justify-center">
-          <div className="h-[1px] w-20" style={{ backgroundColor: theme.secondaryColor }} />
-          <Heart className="w-4 h-4 mx-4" style={{ color: theme.primaryColor }} />
-          <div className="h-[1px] w-20" style={{ backgroundColor: theme.secondaryColor }} />
-        </div>
-
-        {/* RSVP FORM / UNAVAILABLE STATE / SUCCESS STATE */}
-        {wedding?.rsvpEnabled === false ? (
-          <div className="bg-[#FAF8F5] rounded-2xl border border-[#E8E3DA] p-6 sm:p-8 text-center space-y-3">
-            <div className="w-12 h-12 rounded-full bg-white border border-[#E8E3DA] flex items-center justify-center mx-auto text-[#746E66]">
-              <Calendar className="w-6 h-6 text-[#C9A96E]" />
-            </div>
-            <h3 className="font-serif font-semibold text-lg text-[#26231F]">
-              RSVP Is Currently Unavailable
-            </h3>
-            <p className="text-xs text-[#746E66] max-w-sm mx-auto leading-relaxed">
-              Online RSVP submissions are currently closed for this celebration. For any questions or updates, please reach out to the couple directly.
-            </p>
+      {wedding?.rsvpEnabled === false ? (
+        <section className={styles.responseState}>
+          <Calendar className={styles.stateIcon} aria-hidden="true" />
+          <h2>RSVP Is Currently Unavailable</h2>
+          <p>Online RSVP submissions are currently closed for this celebration. For any questions or updates, please reach out to the couple directly.</p>
+        </section>
+      ) : submittedSuccess && submittedData ? (
+        <section className={styles.responseState} aria-live="polite">
+          <span className={styles.successIcon}><Check aria-hidden="true" /></span>
+          <h2>Thank You, {guest.name}!</h2>
+          <p>{submittedData.attendanceStatus === "attending"
+            ? `We are thrilled to celebrate our special day with you! Your RSVP is confirmed for ${submittedData.numberOfGuests} guest${submittedData.numberOfGuests > 1 ? "s" : ""}.`
+            : "Thank you for letting us know. You will be dearly missed on our special day."}</p>
+          <dl className={styles.responseSummary}>
+            <div><dt>Attendance</dt><dd className={styles.capitalize}>{submittedData.attendanceStatus}</dd></div>
+            {submittedData.attendanceStatus === "attending" && <>
+              <div><dt>Guests</dt><dd>{submittedData.numberOfGuests}</dd></div>
+              {submittedData.mealPreference && <div><dt>Meal preference</dt><dd>{submittedData.mealPreference}</dd></div>}
+            </>}
+            {submittedData.message && <div className={styles.summaryMessage}><dt>Your note</dt><dd>{submittedData.message}</dd></div>}
+          </dl>
+          <button type="button" onClick={() => setSubmittedSuccess(false)} className={styles.outlineButton}>
+            <Edit3 aria-hidden="true" />Edit Your Response
+          </button>
+        </section>
+      ) : (
+        <form onSubmit={handleSubmit} className={styles.form} aria-label="Wedding RSVP">
+          <div className={styles.formHeading}>
+            <BotanicalFlourish />
+            <h2>Will You Join Us?</h2>
+            <p>Kindly let us know if you’ll be joining us for the celebration.</p>
           </div>
-        ) : submittedSuccess && submittedData ? (
-          <div className="bg-[#FAF8F5] rounded-2xl border border-[#C9A96E]/40 p-6 sm:p-8 text-center space-y-5 animate-in fade-in zoom-in-95 duration-200">
-            <div className="w-14 h-14 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto">
-              <Check className="w-7 h-7" />
-            </div>
 
-            <div className="space-y-2">
-              <h2 className="text-2xl font-serif font-semibold text-[#26231F]">
-                Thank You, {guest.name}!
-              </h2>
-              <p className="text-sm text-[#746E66] leading-relaxed max-w-md mx-auto">
-                {submittedData.attendanceStatus === "attending"
-                  ? `We are thrilled to celebrate our special day with you! Your RSVP is confirmed for ${
-                      submittedData.numberOfGuests
-                    } guest${submittedData.numberOfGuests > 1 ? "s" : ""}.`
-                  : "Thank you for letting us know. You will be dearly missed on our special day."}
-              </p>
-            </div>
+          {hasPreviousRsvp && <div className={styles.previousResponse}>
+            <CalendarCheck2 aria-hidden="true" />
+            <p>Your RSVP has been recorded. You can change your choices below and select <strong>Update RSVP</strong>.</p>
+          </div>}
 
-            {/* Response Summary Box */}
-            <div className="bg-white rounded-xl border border-[#E8E3DA] p-4 text-xs text-left space-y-2 text-[#746E66]">
-              <div className="flex justify-between">
-                <span className="font-medium text-[#26231F]">Attendance:</span>
-                <span className="capitalize font-semibold text-[#8C703E]">
-                  {submittedData.attendanceStatus}
-                </span>
-              </div>
-              {submittedData.attendanceStatus === "attending" && (
-                <>
-                  <div className="flex justify-between">
-                    <span className="font-medium text-[#26231F]">Guests:</span>
-                    <span>{submittedData.numberOfGuests}</span>
-                  </div>
-                  {submittedData.mealPreference && (
-                    <div className="flex justify-between">
-                      <span className="font-medium text-[#26231F]">Meal Preference:</span>
-                      <span>{submittedData.mealPreference}</span>
-                    </div>
-                  )}
-                </>
-              )}
-              {submittedData.message && (
-                <div className="pt-2 border-t border-[#E8E3DA]/60">
-                  <span className="font-medium text-[#26231F] block mb-1">Your Note:</span>
-                  <p className="italic">{submittedData.message}</p>
-                </div>
-              )}
-            </div>
-
-            <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
-              <button
-                type="button"
-                onClick={() => setSubmittedSuccess(false)}
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-[#E8E3DA] bg-white hover:bg-[#FAF8F5] text-xs font-medium text-[#26231F] transition-colors cursor-pointer"
-              >
-                <Edit3 className="w-3.5 h-3.5 text-[#C9A96E]" />
-                <span>Edit Your Response</span>
+          <fieldset className={styles.attendance}>
+            <legend className={styles.sectionLabel}>Attendance Confirmation</legend>
+            <div className={styles.attendanceChoices}>
+              <button type="button" aria-pressed={attendanceStatus === "attending"}
+                onClick={() => setAttendanceStatus("attending")} className={styles.attendanceChoice}>
+                <span className={styles.choiceIcon}>{attendanceStatus === "attending" ? <Check aria-hidden="true" /> : <CheckCircle2 aria-hidden="true" />}</span>
+                <span><strong>Yes, I’ll Be There</strong><small>Delighted to celebrate <br />with you</small></span>
               </button>
-
-              <Link
-                href="/"
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-medium text-white transition-colors cursor-pointer"
-                style={{ backgroundColor: theme.primaryColor }}
-              >
-                <span>Visit Wedding Website</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
+              <button type="button" aria-pressed={attendanceStatus === "declined"}
+                onClick={() => setAttendanceStatus("declined")} className={styles.attendanceChoice}>
+                <span className={styles.choiceIcon}><XCircle aria-hidden="true" /></span>
+                <span><strong>Regretfully Decline</strong><small>Will celebrate from afar</small></span>
+              </button>
             </div>
+          </fieldset>
+
+          {attendanceStatus === "attending" && <div className={styles.attendanceDetails}>
+            <div className={styles.guestsPanel}>
+              <Users className={styles.panelIcon} aria-hidden="true" />
+              <div className={styles.guestField}>
+                <label htmlFor="number-of-guests" className={styles.fieldLabel}>Number of Guests Attending</label>
+                <Select id="number-of-guests" aria-describedby="guest-allowance" options={guestCountOptions}
+                  value={String(numberOfGuests)} onChange={(e) => setNumberOfGuests(Number(e.target.value))} />
+                <p id="guest-allowance" className={styles.helper}>Your invitation allows up to {guest.maximumGuests} attendee{guest.maximumGuests > 1 ? "s" : ""}.</p>
+              </div>
+            </div>
+            <fieldset className={styles.mealPanel}>
+              <legend className={styles.visuallyHidden}>Dietary / Meal Preference</legend>
+              <div className={styles.panelHeading} aria-hidden="true"><Utensils /><span className={styles.fieldLabel}>Dietary / Meal Preference</span></div>
+              <div className={styles.mealChoices}>
+                {["Standard", "Vegetarian", "Vegan", "Halal", "Gluten-Free", "Other"].map((diet) => (
+                  <button key={diet} type="button" aria-pressed={mealPreference === diet}
+                    onClick={() => setMealPreference(diet)} className={styles.mealChoice}>
+                    {mealPreference === diet && <Check aria-hidden="true" />}{diet}
+                  </button>
+                ))}
+              </div>
+              {mealPreference === "Other" && <div className={styles.customMeal}>
+                <label htmlFor="custom-meal" className={styles.fieldLabel}>Your dietary requirements</label>
+                <input id="custom-meal" type="text" placeholder="Let us know about any allergies or dietary requirements…"
+                  value={customMeal} onChange={(e) => setCustomMeal(e.target.value)} maxLength={100} />
+              </div>}
+            </fieldset>
+          </div>}
+
+          <div className={styles.wishes}>
+            <label htmlFor="wishes" className={styles.panelHeading}>
+              <MessageSquare aria-hidden="true" />
+              <span className={styles.fieldLabel}>{attendanceStatus === "attending" ? "Wishes for the Couple (Optional)" : "Send Warm Wishes (Optional)"}</span>
+            </label>
+            <Textarea id="wishes" aria-describedby="wishes-count"
+              placeholder={attendanceStatus === "attending"
+                ? "Leave a note or sweet message for the bride & groom…"
+                : "Send your warm regards or love to the happy couple…"}
+              value={message} onChange={(e) => setMessage(e.target.value)} rows={3} maxLength={1000} />
+            <p id="wishes-count" className={styles.characterCount}>{message.length}/1000 characters</p>
           </div>
-        ) : (
-          /* RSVP SUBMISSION FORM */
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="text-center space-y-1">
-              <h2 className="text-xl font-serif font-semibold text-[#26231F]">
-                Will You Join Us?
-              </h2>
-              <p className="text-xs text-[#746E66]">
-                Kindly respond to help us finalize arrangements for our celebration.
-              </p>
-            </div>
 
-            {/* Previous Submission Alert */}
-            {hasPreviousRsvp && (
-              <div className="flex items-center gap-2.5 p-3.5 rounded-xl bg-[#FAF8F5] border border-[#C9A96E]/50 text-xs text-[#8C703E]">
-                <CalendarCheck2 className="w-4 h-4 shrink-0 text-[#C9A96E]" />
-                <span>
-                  Your RSVP was previously recorded. You can modify your choices below and click{" "}
-                  <strong>Update RSVP</strong>.
-                </span>
-              </div>
-            )}
+          <button type="submit" disabled={submitting} className={styles.submitButton}>
+            {submitting && <span className={styles.spinner} aria-hidden="true" />}
+            {submitting ? "Submitting Response…" : hasPreviousRsvp ? "Update RSVP" : "Submit RSVP"}
+          </button>
+        </form>
+      )}
 
-            {/* Attendance Choice Buttons */}
-            <div className="space-y-2">
-              <label className="text-xs font-medium uppercase tracking-wider text-[#746E66]">
-                Attendance Confirmation
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => setAttendanceStatus("attending")}
-                  className={`flex items-center gap-3 p-4 rounded-2xl border text-left transition-all duration-200 cursor-pointer ${
-                    attendanceStatus === "attending"
-                      ? "ring-2"
-                      : "border-[#E8E3DA] bg-white hover:border-[#D8B4A0]"
-                  }`}
-                  style={
-                    attendanceStatus === "attending"
-                      ? {
-                          borderColor: theme.primaryColor,
-                          backgroundColor: `${theme.secondaryColor}15`,
-                        }
-                      : undefined
-                  }
-                >
-                  <div
-                    className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                      attendanceStatus === "attending"
-                        ? "text-white"
-                        : "bg-[#F8F6F1] text-[#746E66]"
-                    }`}
-                    style={
-                      attendanceStatus === "attending"
-                        ? { backgroundColor: theme.primaryColor }
-                        : undefined
-                    }
-                  >
-                    <CheckCircle2 className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-[#26231F]">
-                      Yes, I'll Be There
-                    </p>
-                    <p className="text-[11px] text-[#746E66]">
-                      Delighted to celebrate with you
-                    </p>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setAttendanceStatus("declined")}
-                  className={`flex items-center gap-3 p-4 rounded-2xl border text-left transition-all duration-200 cursor-pointer ${
-                    attendanceStatus === "declined"
-                      ? "border-rose-400 bg-rose-50/50 ring-2 ring-rose-200"
-                      : "border-[#E8E3DA] bg-white hover:border-[#D8B4A0]"
-                  }`}
-                >
-                  <div
-                    className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                      attendanceStatus === "declined"
-                        ? "bg-rose-500 text-white"
-                        : "bg-[#F8F6F1] text-[#746E66]"
-                    }`}
-                  >
-                    <XCircle className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-[#26231F]">
-                      Regretfully Decline
-                    </p>
-                    <p className="text-[11px] text-[#746E66]">
-                      Will celebrate from afar
-                    </p>
-                  </div>
-                </button>
-              </div>
-            </div>
-
-            {/* Attendance Details (If attending) */}
-            {attendanceStatus === "attending" && (
-              <div className="space-y-5 p-5 rounded-2xl bg-[#FAF8F5] border border-[#E8E3DA] animate-in fade-in duration-200">
-                {/* Number of Guests */}
-                <div>
-                  <label className="block text-xs font-medium uppercase tracking-wider text-[#746E66] mb-1.5">
-                    Number of Guests Attending
-                  </label>
-                  {guest.maximumGuests > 1 ? (
-                    <Select
-                      options={guestCountOptions}
-                      value={String(numberOfGuests)}
-                      onChange={(e) => setNumberOfGuests(Number(e.target.value))}
-                    />
-                  ) : (
-                    <div className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E3DA] bg-white text-sm text-[#26231F]">
-                      1 Guest (Solo Invitation)
-                    </div>
-                  )}
-                  <p className="text-[11px] text-[#746E66] mt-1">
-                    Your invitation allows up to {guest.maximumGuests} attendee
-                    {guest.maximumGuests > 1 ? "s" : ""}.
-                  </p>
-                </div>
-
-                {/* Meal Preference */}
-                <div className="space-y-2">
-                  <label className="text-xs font-medium uppercase tracking-wider text-[#746E66] flex items-center gap-1.5">
-                    <Utensils className="w-3.5 h-3.5 text-[#C9A96E]" />
-                    <span>Dietary / Meal Preference</span>
-                  </label>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                    {["Standard", "Vegetarian", "Vegan", "Halal", "Gluten-Free", "Other"].map(
-                      (diet) => (
-                        <button
-                          key={diet}
-                          type="button"
-                          onClick={() => setMealPreference(diet)}
-                          className={`px-3 py-2 rounded-xl text-xs font-medium border transition-colors cursor-pointer text-center ${
-                            mealPreference === diet
-                              ? "bg-[#C9A96E] text-white border-[#C9A96E] shadow-xs"
-                              : "bg-white text-[#26231F] border-[#E8E3DA] hover:border-[#D8B4A0]"
-                          }`}
-                        >
-                          {diet}
-                        </button>
-                      )
-                    )}
-                  </div>
-                  {mealPreference === "Other" && (
-                    <input
-                      type="text"
-                      placeholder="Please specify any allergies or dietary requirements..."
-                      value={customMeal}
-                      onChange={(e) => setCustomMeal(e.target.value)}
-                      maxLength={100}
-                      className="w-full mt-2 rounded-xl border border-[#E8E3DA] bg-white px-3.5 py-2 text-xs text-[#26231F] focus:border-[#C9A96E] focus:ring-2 focus:ring-[#C9A96E]/20 outline-none"
-                    />
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* Note / Message */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium uppercase tracking-wider text-[#746E66] flex items-center gap-1.5">
-                <MessageSquare className="w-3.5 h-3.5 text-[#C9A96E]" />
-                <span>
-                  {attendanceStatus === "attending"
-                    ? "Wishes for the Couple (Optional)"
-                    : "Send Warm Wishes (Optional)"}
-                </span>
-              </label>
-              <Textarea
-                placeholder={
-                  attendanceStatus === "attending"
-                    ? "Leave a note or sweet message for the bride and groom..."
-                    : "Send your warm regards or love to the happy couple..."
-                }
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                rows={3}
-                maxLength={1000}
-              />
-              <p className="text-[11px] text-[#746E66] text-right">
-                {message.length}/1000 characters
-              </p>
-            </div>
-
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full py-3.5 px-6 rounded-xl text-white font-medium shadow-sm transition-all duration-200 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-              style={{ backgroundColor: theme.primaryColor }}
-            >
-              {submitting ? (
-                <>
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>Submitting Response...</span>
-                </>
-              ) : (
-                <>
-                  <span>{hasPreviousRsvp ? "Update RSVP" : "Submit RSVP"}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
-            </button>
-          </form>
-        )}
-
-        {/* Action Links: View Wedding Details & WhatsApp Share */}
-        <div className="pt-4 border-t border-[#E8E3DA]/80 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <Link
-            href="/"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium border transition-colors hover:bg-zinc-50"
-            style={{
-              borderColor: `${theme.secondaryColor}80`,
-              color: theme.textColor,
-            }}
-          >
-            <span>View Wedding Details</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-
-          <button
-            type="button"
-            onClick={handleWhatsAppShare}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium bg-[#25D366] hover:bg-[#20ba59] text-white shadow-2xs transition-colors cursor-pointer"
-          >
-            <Share2 className="w-3.5 h-3.5" />
-            <span>Share on WhatsApp</span>
+      <footer className={styles.footer}>
+        <div className={styles.actions}>
+          <Link href={getWeddingPath(token)} className={styles.outlineButton}><Calendar aria-hidden="true" />View Wedding Details</Link>
+          <button type="button" onClick={handleWhatsAppShare} className={styles.whatsappButton}>
+            <MessageCircle aria-hidden="true" />Share on WhatsApp
           </button>
         </div>
-
-        {/* Footer */}
-        <div className="pt-2 text-center">
-          <p className="text-[11px] text-[#746E66]/70">
-            Personal invitation token:{" "}
-            <code className="bg-[#F8F6F1] px-1.5 py-0.5 rounded text-[#26231F]">
-              {guest.invitationToken}
-            </code>
-          </p>
-        </div>
-      </div>
-
-      {/* Toast Notification */}
-      {toast.show && (
-        <Toast
-          message={toast.message}
-          type={toast.type}
-          onClose={() => setToast((prev) => ({ ...prev, show: false }))}
-        />
-      )}
-
-      {/* Floating Background Music Player */}
+        <p className={styles.token}>Personal Invitation Token: <code>{guest.invitationToken}</code></p>
+      </footer>
+      {toast.show && <Toast message={toast.message} type={toast.type}
+        onClose={() => setToast((prev) => ({ ...prev, show: false }))} />}
       {wedding?.musicEnabled && (wedding.backgroundMusicUrl || wedding.musicUrl) && (
-        <MusicPlayer
-          url={(wedding.backgroundMusicUrl || wedding.musicUrl) as string}
-          title={wedding.musicTitle || "Wedding Music"}
-          theme={theme}
-        />
+        <MusicPlayer url={(wedding.backgroundMusicUrl || wedding.musicUrl) as string}
+          title={wedding.musicTitle || "Wedding Music"} theme={theme} />
       )}
-    </div>
+    </InvitationFrame>
   );
 }

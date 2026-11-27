@@ -9,7 +9,7 @@ const { protect } = require("../middleware/authMiddleware");
 // GET is public, PUT is protected by admin auth
 router.route("/").get(getWeddingDetails).put(
   protect,
-  express.json({ limit: "1mb" }),
+  express.json({ limit: "2mb" }),
   express.urlencoded({ extended: true }),
   updateWeddingDetails,
 );

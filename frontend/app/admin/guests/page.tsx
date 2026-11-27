@@ -21,6 +21,7 @@ import {
   buildWhatsAppUrl,
   buildSmsUrl,
 } from "@/utils/shareInvitation";
+import { getWeddingPath } from "@/utils/invitation";
 import { Guest, GuestStats, Wedding } from "@/types";
 import {
   Users,
@@ -525,7 +526,7 @@ export default function GuestManagementPage() {
                           <td className="py-4 px-4 text-xs font-mono text-[#746E66]">
                             <div className="flex items-center gap-2 max-w-[200px]">
                               <span className="truncate bg-[#FAF8F5] px-2 py-1 rounded border border-[#E8E3DA]">
-                                /invite/{guest.invitationToken}
+                                {getWeddingPath(guest.invitationToken)}
                               </span>
                               <button
                                 onClick={() => copyToClipboard(guest.invitationToken)}
@@ -564,7 +565,7 @@ export default function GuestManagementPage() {
                               </button>
 
                               <a
-                                href={`/invite/${guest.invitationToken}`}
+                                href={invUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="p-1.5 rounded-lg text-[#746E66] hover:text-[#C9A96E] hover:bg-[#F8F6F1] transition-colors cursor-pointer"
@@ -668,7 +669,7 @@ export default function GuestManagementPage() {
 
                     <div className="flex items-center gap-1">
                       <a
-                        href={`/invite/${guest.invitationToken}`}
+                        href={getInvitationUrl(guest.invitationToken)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="p-2 rounded-xl text-[#746E66] hover:text-[#C9A96E] hover:bg-[#F8F6F1]"
@@ -886,8 +887,7 @@ export default function GuestManagementPage() {
                       personalMessage: createdGuest.personalMessage,
                       invitationUrl: getInvitationUrl(createdGuest.invitationToken),
                     });
-                    const url = buildWhatsAppUrl(createdGuest.phone, msg);
-                    window.open(url, "_blank", "noopener,noreferrer");
+                    window.open(buildWhatsAppUrl(createdGuest.phone, msg), "_blank", "noopener,noreferrer");
                   }}
                   className="flex items-center justify-center gap-2 p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-xs font-medium text-emerald-800 transition-colors cursor-pointer"
                 >
@@ -942,7 +942,7 @@ export default function GuestManagementPage() {
 
             <div className="flex flex-col sm:flex-row items-center justify-end gap-3 pt-3 border-t border-[#E8E3DA]/80">
               <a
-                href={`/invite/${createdGuest.invitationToken}`}
+                href={getInvitationUrl(createdGuest.invitationToken)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[#E8E3DA] bg-white hover:bg-[#F8F6F1] text-xs font-medium text-[#26231F] transition-colors"
@@ -1186,7 +1186,7 @@ export default function GuestManagementPage() {
 
               <div className="flex items-center gap-2">
                 <a
-                  href={`/invite/${selectedGuest.invitationToken}`}
+                  href={getInvitationUrl(selectedGuest.invitationToken)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#E8E3DA] bg-white hover:bg-[#F8F6F1] text-xs font-medium text-[#26231F] transition-colors"

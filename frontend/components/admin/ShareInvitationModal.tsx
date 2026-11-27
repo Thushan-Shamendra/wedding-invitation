@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { Guest, Wedding } from "@/types";
@@ -12,16 +14,21 @@ import {
   normalizePhoneForWhatsApp,
 } from "@/utils/shareInvitation";
 import {
+  getInvitationImageSource,
+  loadInvitationImageFile,
+  downloadInvitationImage,
+} from "@/utils/invitationImage";
+import {
   Share2,
   Copy,
   Check,
   Link as LinkIcon,
   MessageCircle,
   MessageSquare,
-  ExternalLink,
   Phone,
   Mail,
   Users,
+  Download,
 } from "lucide-react";
 
 export interface ShareInvitationModalProps {
@@ -41,6 +48,26 @@ export function ShareInvitationModal({
 }: ShareInvitationModalProps) {
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedMessage, setCopiedMessage] = useState(false);
+  const [isSharing, setIsSharing] = useState(false);
+  const [photo, setPhoto] = useState<{ source: string; file: File | null; error: string }>({ source: "", file: null, error: "" });
+  const imageSource = getInvitationImageSource(wedding?.invitationImage);
+  const imageFile = photo.source === imageSource ? photo.file : null;
+  const photoError = photo.source === imageSource ? photo.error : "";
+  const imageLoading = !imageFile && !photoError;
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const controller = new AbortController();
+    // Prepare the optional photo download independently of message sharing.
+    loadInvitationImageFile(imageSource, controller.signal)
+      .then((file) => {
+        if (!controller.signal.aborted) setPhoto({ source: imageSource, file, error: "" });
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) setPhoto({ source: imageSource, file: null, error: error instanceof Error ? error.message : "The invitation photo could not be loaded." });
+      });
+    return () => controller.abort();
+  }, [isOpen, imageSource]);
 
   const invitationUrl = useMemo(() => {
     if (!guest?.invitationToken) return "";
@@ -89,7 +116,7 @@ export function ShareInvitationModal({
     }
   };
 
-  const handleWhatsApp = () => {
+  const openWhatsAppChat = () => {
     const waUrl = buildWhatsAppUrl(guest?.phone, shareMessage);
     window.open(waUrl, "_blank", "noopener,noreferrer");
   };
@@ -114,26 +141,22 @@ export function ShareInvitationModal({
         ? `${wedding.brideName} & ${wedding.groomName}'s`
         : "Wedding";
 
-    const shareData = {
-      title: `${coupleTitle} Wedding Invitation`,
-      text: shareMessage,
-      url: invitationUrl,
-    };
+    if (!shareMessage || isSharing) return;
+    if (typeof navigator.share !== "function") {
+      await handleCopyMessage();
+      return;
+    }
 
-    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
-      try {
-        await navigator.share(shareData);
-      } catch (err: unknown) {
-        // Ignore user cancellation aborts
-        if (err instanceof Error && err.name !== "AbortError") {
-          console.error("Share failed:", err);
-          handleCopyMessage();
-        }
+    setIsSharing(true);
+    try {
+      await navigator.share({ title: `${coupleTitle} Wedding Invitation`, text: shareMessage });
+    } catch (err: unknown) {
+      // Cancelling the share sheet should not trigger another action.
+      if (!(err instanceof Error && err.name === "AbortError")) {
+        onToast?.("The message could not be shared. Try WhatsApp or Copy Message.", "error");
       }
-    } else {
-      // Fallback if Web Share API is unsupported
-      handleCopyMessage();
-      onToast?.("Web Share not supported on this device. Invitation message copied.", "success");
+    } finally {
+      setIsSharing(false);
     }
   };
 
@@ -144,10 +167,10 @@ export function ShareInvitationModal({
       isOpen={isOpen}
       onClose={onClose}
       title="Share Invitation"
-      subtitle="Send personalized invitation directly via WhatsApp, SMS, or native share."
+      subtitle="Share your personalized message and download the optional invitation photo."
       maxWidth="md"
     >
-      <div className="space-y-5">
+      <div className="max-h-[65dvh] space-y-5 overflow-y-auto pr-1">
         {/* Guest Summary Card */}
         <div className="bg-[#FAF8F5] rounded-2xl border border-[#E8E3DA] p-4 sm:p-5 space-y-2.5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
@@ -191,6 +214,22 @@ export function ShareInvitationModal({
               </span>
             )}
           </div>
+        </div>
+
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-3">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#746E66]">Invitation Photo</h4>
+            <Link href="/admin/invitation-message" className="text-xs font-medium text-[#8C703E] underline">Change photo</Link>
+          </div>
+          <div className="rounded-2xl border border-[#E8E3DA] bg-[#FAF8F5] p-3">
+            <Image src={imageSource} alt="Optional invitation photo to download" width={1200} height={1312} unoptimized className="mx-auto max-h-56 w-auto max-w-full rounded-lg object-contain" />
+          </div>
+          <p className="text-xs leading-relaxed text-[#746E66]">Download this photo if you would like to attach it manually in WhatsApp. Sharing sends the message and invitation link only.</p>
+          {imageLoading && <p role="status" className="text-xs text-[#746E66]">Preparing invitation photo…</p>}
+          {photoError && <p role="alert" className="text-xs text-rose-700">{photoError}</p>}
+          <button type="button" disabled={!imageFile} onClick={() => { if (imageFile) downloadInvitationImage(imageFile); }} className="inline-flex items-center gap-1.5 text-xs font-medium text-[#8C703E] underline disabled:cursor-not-allowed disabled:opacity-50">
+            <Download className="h-3.5 w-3.5" /> Download Photo
+          </button>
         </div>
 
         {/* Invitation Link Input Box */}
@@ -267,12 +306,12 @@ export function ShareInvitationModal({
             {/* 3. WhatsApp */}
             <button
               type="button"
-              onClick={handleWhatsApp}
-              className="flex items-center justify-center gap-2.5 p-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100/80 active:bg-emerald-200 text-xs sm:text-sm font-medium text-emerald-800 transition-all duration-200 cursor-pointer shadow-2xs hover:shadow-xs"
-              title={hasPhone ? `Open WhatsApp for ${guest.phone}` : "Open WhatsApp"}
+              onClick={openWhatsAppChat}
+              className="flex items-center justify-center gap-2.5 p-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100/80 active:bg-emerald-200 text-xs sm:text-sm font-medium text-emerald-800 transition-all duration-200 cursor-pointer shadow-2xs hover:shadow-xs disabled:cursor-not-allowed disabled:opacity-50"
+              title={`Open WhatsApp with the invitation message for ${guest.name}`}
             >
               <MessageCircle className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>{hasPhone ? "WhatsApp" : "WhatsApp (Generic)"}</span>
+              <span>WhatsApp</span>
             </button>
 
             {/* 4. Message / SMS */}
@@ -288,7 +327,7 @@ export function ShareInvitationModal({
               title={hasPhone ? `Open SMS for ${guest.phone}` : "No phone number available for SMS"}
             >
               <MessageSquare className="w-4 h-4 text-[#C9A96E] shrink-0" />
-              <span>Message</span>
+              <span>SMS (Text Only)</span>
             </button>
           </div>
 
@@ -296,10 +335,11 @@ export function ShareInvitationModal({
           <button
             type="button"
             onClick={handleNativeShare}
-            className="w-full flex items-center justify-center gap-2.5 p-3.5 rounded-2xl bg-[#C9A96E] hover:bg-[#B89658] active:bg-[#A68345] text-white text-xs sm:text-sm font-medium transition-all duration-200 shadow-sm hover:shadow cursor-pointer"
+            disabled={isSharing}
+            className="w-full flex items-center justify-center gap-2.5 p-3.5 rounded-2xl bg-[#C9A96E] hover:bg-[#B89658] active:bg-[#A68345] text-white text-xs sm:text-sm font-medium transition-all duration-200 shadow-sm hover:shadow cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Share2 className="w-4 h-4 shrink-0" />
-            <span>Share Invitation</span>
+            <span>{isSharing ? "Sharing…" : "Share Message"}</span>
           </button>
         </div>
       </div>

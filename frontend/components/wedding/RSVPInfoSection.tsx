@@ -1,15 +1,18 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import Link from "next/link";
 import { ArrowRight, Lock, Mail, MessageCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { getInvitationPath } from "@/utils/invitation";
 
 interface RSVPInfoSectionProps {
   rsvpEnabled?: boolean;
   contactCoordinator?: string;
+  invitationToken?: string;
 }
 
-export function RSVPInfoSection({ rsvpEnabled = true, contactCoordinator }: RSVPInfoSectionProps) {
+export function RSVPInfoSection({ rsvpEnabled = true, contactCoordinator, invitationToken }: RSVPInfoSectionProps) {
   const router = useRouter();
   const [showTokenInput, setShowTokenInput] = useState(false);
   const [tokenInput, setTokenInput] = useState("");
@@ -23,7 +26,7 @@ export function RSVPInfoSection({ rsvpEnabled = true, contactCoordinator }: RSVP
       setTokenError("Please enter your invitation code.");
       return;
     }
-    router.push(`/invite/${encodeURIComponent(token)}`);
+    router.push(getInvitationPath(token));
   }
 
   return (
@@ -36,7 +39,14 @@ export function RSVPInfoSection({ rsvpEnabled = true, contactCoordinator }: RSVP
           {rsvpEnabled ? (
             <>
               <p>Use the personal invitation you received by WhatsApp or message to confirm your attendance, guest count, and meal preferences.</p>
-              {showTokenInput ? (
+              {invitationToken ? (
+                <Link
+                  className="wedding-button wedding-button-gold"
+                  href={getInvitationPath(invitationToken)}
+                >
+                  Open My Invitation <ArrowRight aria-hidden="true" />
+                </Link>
+              ) : showTokenInput ? (
                 <form className="wedding-rsvp-form" onSubmit={openInvitation}>
                   <label htmlFor="invitationTokenInput">Invitation code</label>
                   <div>

@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Button } from "@/components/ui/Button";
 import { Toast } from "@/components/ui/Toast";
+import { InvitationImageField } from "@/components/admin/InvitationImageField";
 import { weddingService } from "@/services/weddingService";
 import {
   ExternalLink,
@@ -23,6 +24,7 @@ import {
 export default function InvitationMessagePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [processingImage, setProcessingImage] = useState(false);
   const [toast, setToast] = useState<{
     message: string;
     type: "success" | "error";
@@ -33,6 +35,7 @@ export default function InvitationMessagePage() {
     invitationHeading: "",
     personalGuestGreeting: "",
     invitationMessage: "",
+    invitationImage: "",
     footerMessage: "",
   });
 
@@ -56,6 +59,7 @@ export default function InvitationMessagePage() {
           invitationHeading: data.invitationHeading || "",
           personalGuestGreeting: data.personalGuestGreeting || "Dear {{guestName}},",
           invitationMessage: data.invitationMessage || "",
+          invitationImage: data.invitationImage || "",
           footerMessage: data.footerMessage || "",
         };
 
@@ -88,6 +92,7 @@ export default function InvitationMessagePage() {
       formData.invitationHeading !== initialData.invitationHeading ||
       formData.personalGuestGreeting !== initialData.personalGuestGreeting ||
       formData.invitationMessage !== initialData.invitationMessage ||
+      formData.invitationImage !== initialData.invitationImage ||
       formData.footerMessage !== initialData.footerMessage
     );
   }, [formData, initialData]);
@@ -132,7 +137,7 @@ export default function InvitationMessagePage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!validate()) {
+    if (saving || processingImage || !initialData || !validate()) {
       return;
     }
 
@@ -144,26 +149,23 @@ export default function InvitationMessagePage() {
         invitationHeading: formData.invitationHeading.trim(),
         personalGuestGreeting: formData.personalGuestGreeting.trim(),
         invitationMessage: formData.invitationMessage.trim(),
+        invitationImage: formData.invitationImage,
         footerMessage: formData.footerMessage.trim(),
       };
 
-      await weddingService.updateWeddingDetails(payload);
-
-      setInitialData({
-        invitationHeading: payload.invitationHeading,
-        personalGuestGreeting: payload.personalGuestGreeting,
-        invitationMessage: payload.invitationMessage,
-        footerMessage: payload.footerMessage,
-      });
+      const result = await weddingService.updateWeddingDetails(payload);
+      const saved = { ...payload, invitationImage: result.data.invitationImage || "" };
+      setFormData(saved);
+      setInitialData(saved);
 
       setToast({
-        message: "Invitation message updated successfully.",
+        message: "Invitation message and photo saved successfully.",
         type: "success",
       });
     } catch (err) {
       console.error("Failed to update invitation message:", err);
       setToast({
-        message: "Unable to update invitation message. Please try again.",
+        message: err instanceof Error ? err.message : "Unable to update invitation message. Please try again.",
         type: "error",
       });
     } finally {
@@ -254,6 +256,16 @@ export default function InvitationMessagePage() {
                 </div>
               </div>
 
+              <InvitationImageField
+                image={formData.invitationImage}
+                disabled={saving || !initialData}
+                processing={processingImage}
+                error={errors.invitationImage}
+                onChange={(image) => handleChange("invitationImage", image)}
+                onProcessing={setProcessingImage}
+                onError={(error) => setErrors((prev) => ({ ...prev, invitationImage: error }))}
+              />
+
               {/* 1. Invitation Heading */}
               <div>
                 <Input
@@ -343,7 +355,7 @@ export default function InvitationMessagePage() {
                   variant="secondary"
                   size="md"
                   onClick={handleReset}
-                  disabled={saving || !isDirty}
+                  disabled={saving || processingImage || !isDirty}
                   leftIcon={<RotateCcw className="w-4 h-4" />}
                 >
                   Reset
@@ -353,12 +365,12 @@ export default function InvitationMessagePage() {
                   type="submit"
                   variant="primary"
                   size="md"
-                  disabled={saving || !isDirty}
+                  disabled={saving || processingImage || !isDirty}
                   isLoading={saving}
                   loadingText="Saving..."
                   leftIcon={<Save className="w-4 h-4" />}
                 >
-                  Save Message
+                  Save Message & Photo
                 </Button>
               </div>
             </form>

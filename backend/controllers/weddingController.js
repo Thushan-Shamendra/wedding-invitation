@@ -1,4 +1,5 @@
 const Wedding = require("../models/Wedding");
+const { isValidInvitationImage } = require("../utils/invitationImage");
 
 const MAX_PORTRAIT_BYTES = 256 * 1024;
 
@@ -160,6 +161,7 @@ const updateWeddingDetails = async (req, res) => {
       "invitationHeading",
       "personalGuestGreeting",
       "invitationMessage",
+      "invitationImage",
       "footerMessage",
       "websiteStatus",
       // Ceremony fields
@@ -207,6 +209,13 @@ const updateWeddingDetails = async (req, res) => {
           message: `${role} photo must be a JPEG of 256 KB or less.`,
         });
       }
+    }
+
+    if (req.body.invitationImage !== undefined && !isValidInvitationImage(req.body.invitationImage)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invitation photo must be a JPEG of 512 KB or less, or empty to use the default photo.",
+      });
     }
 
     // Core validation

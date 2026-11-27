@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { getVenueQuery, getWeddingVenues } from "@/utils/weddingVenues";
 import { WeddingNavbar } from "@/components/wedding/WeddingNavbar";
+import { WeddingMotion } from "@/components/wedding/WeddingMotion";
 import { HeroSection } from "@/components/wedding/HeroSection";
 import { Countdown } from "@/components/wedding/Countdown";
 import { CoupleSection } from "@/components/wedding/CoupleSection";
@@ -42,6 +43,7 @@ function HomeContent() {
 
   const searchParams = useSearchParams();
   const isPreview = searchParams.get("preview") === "true";
+  const invitationToken = searchParams.get("token")?.trim() || undefined;
 
   useEffect(() => {
     let isMounted = true;
@@ -239,7 +241,7 @@ function HomeContent() {
         </div>
       ) : (
         /* Complete Published or Admin Preview Wedding Invitation */
-        <main className="wedding-site" data-theme={theme.themeStyle} style={invitationStyle}>
+        <WeddingMotion themeStyle={theme.themeStyle} style={invitationStyle}>
           {/* Admin Preview Floating Indicator */}
           {isPreview && (
             <aside
@@ -305,6 +307,7 @@ function HomeContent() {
           <RSVPInfoSection
             rsvpEnabled={wedding.rsvpEnabled}
             contactCoordinator={wedding.contactCoordinator}
+            invitationToken={invitationToken}
           />
 
           {/* 10. Contact Section */}
@@ -323,7 +326,7 @@ function HomeContent() {
             weddingDate={wedding.weddingDate}
             footerMessage={wedding.footerMessage}
           />
-        </main>
+        </WeddingMotion>
       )}
 
       {/* 12. Floating Background Music Player */}

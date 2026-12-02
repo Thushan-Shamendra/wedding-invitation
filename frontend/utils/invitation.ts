@@ -9,10 +9,11 @@ export function getInvitationPath(token: string): string {
 
 export function getInvitationUrl(token: string): string {
   const baseUrl =
+    // Browser-generated links belong to the frontend, even if an old
+    // environment setting still points at the backend deployment.
+    (typeof window !== "undefined" && window.location.origin) ||
     process.env.NEXT_PUBLIC_APP_URL ||
-    (typeof window !== "undefined" && window.location.origin
-      ? window.location.origin
-      : "http://localhost:3000");
+    "http://localhost:3000";
 
   const cleanBase = baseUrl.replace(/\/+$/, "");
   return `${cleanBase}${getWeddingPath(token)}`;

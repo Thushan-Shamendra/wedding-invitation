@@ -1,7 +1,13 @@
-import { CalendarDays, Church, Clock, GlassWater, MapPin } from "lucide-react";
+import { CalendarDays, Clock, GlassWater, MapPin, createLucideIcon } from "lucide-react";
 import { formatWeddingDate, formatWeddingTime } from "@/utils/formatters";
 import { InvitationVenue } from "@/utils/weddingVenues";
 import { SectionHeading } from "./SectionHeading";
+
+const WeddingRings = createLucideIcon("WeddingRings", [
+  ["circle", { cx: 8, cy: 15, r: 6, key: "left-ring" }],
+  ["circle", { cx: 16, cy: 15, r: 6, key: "right-ring" }],
+  ["path", { d: "m16 2 3 3-3 4-3-4Z", key: "diamond" }],
+]);
 
 export function WeddingDetails({ venues }: { venues: InvitationVenue[] }) {
   if (!venues.length) return null;
@@ -11,7 +17,7 @@ export function WeddingDetails({ venues }: { venues: InvitationVenue[] }) {
       <SectionHeading label="The Celebration" title="Wedding Details" />
       <div className="wedding-details-list">
         {venues.map((venue) => {
-          const Icon = venue.id === "ceremony" ? Church : GlassWater;
+          const Icon = venue.id === "ceremony" ? WeddingRings : GlassWater;
           const date = formatWeddingDate(venue.date, { includeWeekday: true });
           const time = formatWeddingTime(venue.time);
 

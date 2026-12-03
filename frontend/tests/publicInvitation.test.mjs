@@ -44,6 +44,7 @@ function createServices(token) {
   return {
     weddingService: loadService("./weddingService").weddingService,
     scheduleService: loadService("./scheduleService").scheduleService,
+    galleryService: loadService("./galleryService").galleryService,
     requests,
     wedding,
     location,
@@ -51,14 +52,16 @@ function createServices(token) {
 }
 
 for (const [session, token] of [["without admin login", null], ["with admin login", "admin-token"], ["with an expired admin login", "expired-token"]]) {
-  test(`public invitation and schedule load ${session}`, async () => {
+  test(`public invitation, schedule, and gallery load ${session}`, async () => {
     const services = createServices(token);
     const wedding = await services.weddingService.getWeddingDetails();
     const events = await services.scheduleService.getScheduleEvents();
+    const photos = await services.galleryService.getPhotos();
 
     assert.deepEqual(wedding, services.wedding);
     assert.equal(events.length, 0);
-    assert.deepEqual(services.requests.map(({ url }) => url), [`${API_URL}/wedding`, `${API_URL}/schedule`]);
+    assert.equal(photos.length, 0);
+    assert.deepEqual(services.requests.map(({ url }) => url), [`${API_URL}/wedding`, `${API_URL}/schedule`, `${API_URL}/gallery`]);
     for (const { options } of services.requests) assert.equal(options.headers.Authorization, undefined);
     assert.equal(services.location.href, "https://wedding-invitation-dto2.vercel.app/");
   });

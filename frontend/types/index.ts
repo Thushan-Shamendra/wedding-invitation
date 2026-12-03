@@ -154,6 +154,14 @@ export interface RSVPStats {
   pendingGuests: number;
 }
 
+export interface GalleryPhoto {
+  _id: string;
+  caption: string;
+  order: number;
+  positionX: number;
+  positionY: number;
+}
+
 export interface ScheduleEvent {
   _id?: string;
   eventName: string;

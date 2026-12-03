@@ -14,6 +14,7 @@ const weddingRoutes = require("./routes/weddingRoutes");
 
 app.use(cors());
 app.use("/api/wedding", weddingRoutes);
+app.use("/api/gallery", require("./routes/galleryRoutes"));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

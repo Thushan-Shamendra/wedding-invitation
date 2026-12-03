@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { weddingService } from "@/services/weddingService";
 import { scheduleService } from "@/services/scheduleService";
-import { Wedding, ScheduleEvent } from "@/types";
+import { galleryService } from "@/services/galleryService";
+import { Wedding, ScheduleEvent, GalleryPhoto } from "@/types";
 import {
   DEFAULT_THEME,
   HEADING_FONT_MAP,
@@ -38,6 +39,7 @@ import "./wedding.css";
 function HomeContent() {
   const [wedding, setWedding] = useState<Wedding | null>(null);
   const [scheduleEvents, setScheduleEvents] = useState<ScheduleEvent[]>([]);
+  const [galleryPhotos, setGalleryPhotos] = useState<GalleryPhoto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
@@ -52,17 +54,22 @@ function HomeContent() {
       try {
         setLoading(true);
         setError(false);
-        const [weddingData, scheduleData] = await Promise.all([
+        const [weddingData, scheduleData, photos] = await Promise.all([
           weddingService.getWeddingDetails(),
           scheduleService.getScheduleEvents().catch((err) => {
             console.warn("Could not load schedule events:", err);
             return [] as ScheduleEvent[];
+          }),
+          galleryService.getPhotos().catch((err) => {
+            console.warn("Could not load gallery photos:", err);
+            return [] as GalleryPhoto[];
           }),
         ]);
 
         if (isMounted) {
           setWedding(weddingData);
           setScheduleEvents(scheduleData || []);
+          setGalleryPhotos(photos || []);
         }
       } catch (err) {
         console.error("Failed to load public wedding details:", err);
@@ -265,7 +272,8 @@ function HomeContent() {
             groomName={wedding.groomName}
             hasDetails={detailVenues.length > 0}
             hasVenue={mapVenues.length > 0}
-            hasSchedule={scheduleEvents.length > 0}
+            hasSchedule={scheduleEvents.length > 0 || galleryPhotos.length > 0}
+            hasGallery={galleryPhotos.length > 0}
           />
 
           {/* 2. Hero Section */}
@@ -298,7 +306,7 @@ function HomeContent() {
           <VenueSection venues={mapVenues} />
 
           {/* 7. Schedule Timeline */}
-          <ScheduleTimeline events={scheduleEvents} />
+          <ScheduleTimeline events={scheduleEvents} photos={galleryPhotos} coupleName={[wedding.brideName, wedding.groomName].filter(Boolean).join(" & ")} weddingDate={wedding.weddingDate} />
 
           {/* 8. Dress Code Section */}
           <DressCodeSection dressCode={wedding.dressCode} />

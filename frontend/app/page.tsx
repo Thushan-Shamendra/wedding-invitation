@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo, Suspense, type CSSProperties } from "react";
+import { useCallback, useEffect, useState, useMemo, Suspense, type CSSProperties } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { weddingService } from "@/services/weddingService";
@@ -18,7 +18,6 @@ import {
   Clock,
   ShieldCheck,
   AlertCircle,
-  Heart,
 } from "lucide-react";
 import { getVenueQuery, getWeddingVenues } from "@/utils/weddingVenues";
 import { WeddingNavbar } from "@/components/wedding/WeddingNavbar";
@@ -34,6 +33,7 @@ import { RSVPInfoSection } from "@/components/wedding/RSVPInfoSection";
 import { ContactSection } from "@/components/wedding/ContactSection";
 import { WeddingFooter } from "@/components/wedding/WeddingFooter";
 import { MusicPlayer } from "@/components/wedding/MusicPlayer";
+import { InvitationIntro } from "@/components/wedding/InvitationIntro";
 import "./wedding.css";
 
 function HomeContent() {
@@ -42,6 +42,8 @@ function HomeContent() {
   const [galleryPhotos, setGalleryPhotos] = useState<GalleryPhoto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [introComplete, setIntroComplete] = useState(false);
+  const finishIntro = useCallback(() => setIntroComplete(true), []);
 
   const searchParams = useSearchParams();
   const isPreview = searchParams.get("preview") === "true";
@@ -107,38 +109,9 @@ function HomeContent() {
   const bodyFontFamily =
     BODY_FONT_MAP[theme.bodyFont] || "sans-serif";
 
-  // Minimal elegant loading state
+  // The opening animation also covers the initial data request.
   if (loading) {
-    return (
-      <div
-        className="min-h-screen w-full flex flex-col items-center justify-center p-6 bg-[#F8F6F1] text-[#26231F]"
-        style={{
-          backgroundColor: theme.backgroundColor,
-          color: theme.textColor,
-        }}
-      >
-        <div className="flex flex-col items-center gap-4 text-center animate-fade-in">
-          <div
-            className="w-14 h-14 rounded-full flex items-center justify-center border shadow-xs animate-pulse"
-            style={{
-              borderColor: `${theme.secondaryColor}80`,
-              backgroundColor: `${theme.primaryColor}15`,
-            }}
-          >
-            <Heart className="w-6 h-6" style={{ color: theme.primaryColor }} />
-          </div>
-          <div className="space-y-1">
-            <h2
-              className="text-xl font-serif font-medium tracking-tight"
-              style={{ fontFamily: headingFontFamily }}
-            >
-              Loading Our Special Day...
-            </h2>
-            <p className="text-xs opacity-60">Preparing your wedding invitation</p>
-          </div>
-        </div>
-      </div>
-    );
+    return <InvitationIntro />;
   }
 
   // Graceful error state (no MongoDB technical stack traces exposed)
@@ -186,6 +159,7 @@ function HomeContent() {
   }
 
   const isDraft = wedding.websiteStatus === "draft" && !isPreview;
+  const showIntro = !introComplete && !isDraft;
 
   const venues = getWeddingVenues(wedding);
   const detailVenues = venues.filter(({ name, address, time, description, hall }) => name || address || time || description || hall);
@@ -205,7 +179,11 @@ function HomeContent() {
   } as CSSProperties;
 
   return (
+    <>
+    {showIntro && <InvitationIntro wedding={wedding} ready onComplete={finishIntro} />}
     <div
+      inert={showIntro}
+      aria-hidden={showIntro || undefined}
       className="min-h-screen w-full transition-colors duration-200 selection:bg-amber-100 selection:text-amber-900"
       style={{
         backgroundColor: theme.backgroundColor,
@@ -346,17 +324,14 @@ function HomeContent() {
         />
       )}
     </div>
+    </>
   );
 }
 
 export default function Home() {
   return (
     <Suspense
-      fallback={
-        <div className="min-h-screen bg-[#F8F6F1] flex items-center justify-center text-sm text-[#746E66]">
-          Loading Wedding Invitation...
-        </div>
-      }
+      fallback={<InvitationIntro />}
     >
       <HomeContent />
     </Suspense>

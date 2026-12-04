@@ -1,0 +1,77 @@
+.intro {
+  --intro-accent: color-mix(in srgb, var(--intro-gold) 72%, #775425);
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: 5rem 2rem;
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 50% 40%, #fffdf76b, transparent 70%), var(--intro-paper);
+  color: var(--intro-ink);
+  opacity: 1;
+  transition: opacity .6s ease;
+}
+
+.intro[data-exiting="true"] { opacity: 0; pointer-events: none; }
+.frame { position: absolute; inset: clamp(.75rem, 2vw, 1.75rem); border: 1px solid color-mix(in srgb, var(--intro-gold) 65%, transparent); pointer-events: none; }
+.frame::after { content: ""; position: absolute; inset: 6px; border: 1px solid color-mix(in srgb, var(--intro-gold) 22%, transparent); }
+.flowers { position: absolute; width: clamp(13rem, 35vw, 32rem); aspect-ratio: 1.45; background: url("/wedding/floral-corner.webp") bottom right / contain no-repeat; opacity: .75; pointer-events: none; z-index: -1; }
+.flowersTop { top: 0; left: 0; transform: rotate(180deg); }
+.flowersBottom { right: 0; bottom: 0; }
+.content { position: relative; width: min(100%, 66rem); text-align: center; }
+.crest { position: relative; display: grid; place-items: center; width: 5rem; height: 5rem; margin: 0 auto 1.8rem; border: 1px solid var(--intro-gold); border-radius: 50%; color: var(--intro-accent); animation: appear 1s ease both; }
+.crest::before { content: ""; position: absolute; inset: 5px; border: 1px solid color-mix(in srgb, var(--intro-gold) 40%, transparent); border-radius: 50%; }
+.crest span { font: italic 1.15rem var(--intro-serif); }
+.crest i { position: absolute; bottom: -3px; width: .7rem; height: .3rem; background: var(--intro-gold); border-radius: 0 100% 0 100%; transform: rotate(-25deg); }
+.crest i + i { transform: rotate(25deg); }
+.eyebrow { color: var(--intro-accent); font-size: .875rem; letter-spacing: .25em; text-transform: uppercase; animation: appear 1s .15s ease both; }
+.intro .names { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .2em; margin: 1rem 0; color: var(--intro-accent); font-family: var(--intro-serif); font-size: clamp(2.5rem, 6vw, 5rem); font-weight: 400; font-style: italic; line-height: 1.25; letter-spacing: -.04em; overflow-wrap: anywhere; animation: appear 1.15s .25s ease both; }
+.names > span { min-width: 0; }
+.ampersand { display: inline-block; margin-right: .25em; font-size: .8em; font-weight: 400; }
+.flourish { display: flex; align-items: center; justify-content: center; gap: .8rem; color: var(--intro-gold); margin: 1.5rem auto; animation: appear 1s .4s ease both; }
+.flourish span { width: clamp(3rem, 10vw, 7rem); height: 1px; background: linear-gradient(90deg, transparent, var(--intro-gold)); }
+.flourish span:last-child { transform: rotate(180deg); }
+.date { color: var(--intro-accent); font-size: .875rem; letter-spacing: .18em; text-transform: uppercase; animation: appear 1s .5s ease both; }
+.message { margin-top: .8rem; font-size: 1rem; line-height: 1.6; color: color-mix(in srgb, var(--intro-ink) 70%, var(--intro-paper)); animation: appear 1s .6s ease both; }
+.status { position: absolute; left: 1.5rem; right: 1.5rem; bottom: 2.3rem; text-align: center; font-size: .875rem; color: color-mix(in srgb, var(--intro-ink) 70%, var(--intro-paper)); }
+.skip { position: absolute; z-index: 2; bottom: 1.75rem; right: clamp(1.5rem, 3vw, 3rem); min-height: 44px; padding: .65rem 1.2rem; border: 1px solid color-mix(in srgb, var(--intro-gold) 65%, transparent); border-radius: 2rem; background: #fffdf8e8; color: var(--intro-accent); font-size: .875rem; font-weight: 600; cursor: pointer; }
+.skip:hover { background: #fffdf8; }
+.skip:focus-visible { outline: 2px solid var(--intro-accent); outline-offset: 4px; }
+.skip:disabled { opacity: .5; cursor: wait; }
+.petals { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+.petals span { position: absolute; top: -1rem; left: var(--petal-left); width: var(--petal-size); height: calc(var(--petal-size) * 1.5); border-radius: 80% 15% 70% 20%; background: color-mix(in srgb, var(--intro-gold) 40%, #f5d9d3); opacity: 0; animation: drift var(--petal-duration) var(--petal-delay) linear infinite; }
+.petals span:nth-child(2n) { background: #e7c9bd; }
+@keyframes appear { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes drift { 0% { opacity: 0; transform: translate3d(-20px, -2vh, 0) rotate(0); } 15%, 80% { opacity: .45; } 100% { opacity: 0; transform: translate3d(55px, 105vh, 0) rotate(200deg); } }
+@media (max-width: 600px) {
+  .intro { padding: 5.5rem 2rem 7rem; }
+  .intro .names { flex-direction: column; font-size: clamp(2.3rem, 9vw, 3.5rem); }
+  .ampersand { display: block; margin: .15em 0 .3em; font-size: .65em; }
+  .crest { width: 4.3rem; height: 4.3rem; margin-bottom: 1.4rem; }
+  .eyebrow { font-size: .875rem; letter-spacing: .17em; }
+  .flowers { width: 14rem; opacity: .55; }
+  .status { bottom: 5.4rem; }
+  .skip { bottom: 1.5rem; right: 50%; transform: translateX(50%); }
+}
+@media (max-height: 600px) {
+  .intro { padding: 1rem 1.5rem 4.5rem; }
+  .crest { width: 2.5rem; height: 2.5rem; margin-bottom: .5rem; }
+  .crest span { font-size: .875rem; }
+  .intro .names { flex-direction: row; margin-block: .35rem; font-size: clamp(1.8rem, 5vw, 2.5rem); }
+  .ampersand { display: inline-block; margin: 0 .25em 0 0; font-size: .8em; }
+  .flourish { margin-block: .4rem; font-size: .75rem; }
+  .date { letter-spacing: .1em; }
+  .message { margin-top: .4rem; font-size: .875rem; line-height: 1.4; }
+  .flowers { width: 11rem; opacity: .5; }
+}
+@media (max-height: 600px) and (max-width: 600px) {
+  .intro { padding-bottom: 6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro { transition: none; }
+  .content, .content * { animation: none !important; }
+  .petals { display: none; }
+}

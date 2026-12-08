@@ -15,7 +15,8 @@
   transition: opacity .6s ease;
 }
 
-.intro[data-exiting="true"] { opacity: 0; pointer-events: none; }
+.intro[data-exiting="true"] { opacity: 0; }
+.intro[data-ready="true"] { cursor: pointer; touch-action: manipulation; }
 .frame { position: absolute; inset: clamp(.75rem, 2vw, 1.75rem); border: 1px solid color-mix(in srgb, var(--intro-gold) 65%, transparent); pointer-events: none; }
 .frame::after { content: ""; position: absolute; inset: 6px; border: 1px solid color-mix(in srgb, var(--intro-gold) 22%, transparent); }
 .flowers { position: absolute; width: clamp(13rem, 35vw, 32rem); aspect-ratio: 1.45; background: url("/wedding/floral-corner.webp") bottom right / contain no-repeat; opacity: .75; pointer-events: none; z-index: -1; }

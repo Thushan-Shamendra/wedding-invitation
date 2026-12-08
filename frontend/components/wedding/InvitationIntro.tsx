@@ -21,9 +21,19 @@ export function InvitationIntro({ wedding, ready = false, onComplete }: Invitati
   useEffect(() => {
     if (!ready || !onComplete) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const fade = window.setTimeout(() => setExiting(true), reducedMotion ? 200 : 2300);
-    const finish = window.setTimeout(onComplete, reducedMotion ? 250 : 2900);
-    return () => { window.clearTimeout(fade); window.clearTimeout(finish); };
+    const fade = reducedMotion ? undefined : window.setTimeout(() => setExiting(true), 4400);
+    const finish = window.setTimeout(onComplete, 5000);
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Enter" || event.repeat || event.isComposing) return;
+      event.preventDefault();
+      onComplete();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.clearTimeout(fade);
+      window.clearTimeout(finish);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [ready, onComplete]);
 
   useEffect(() => {
@@ -40,7 +50,7 @@ export function InvitationIntro({ wedding, ready = false, onComplete }: Invitati
   } as CSSProperties;
 
   return (
-    <section className={styles.intro} data-exiting={exiting} style={theme} aria-label="Wedding invitation introduction" aria-busy={!ready}>
+    <section className={styles.intro} data-exiting={exiting} data-ready={ready} style={theme} aria-label="Wedding invitation introduction" aria-busy={!ready} onClick={ready ? onComplete : undefined}>
       <div className={styles.frame} aria-hidden="true" />
       <div className={`${styles.flowers} ${styles.flowersTop}`} aria-hidden="true" />
       <div className={`${styles.flowers} ${styles.flowersBottom}`} aria-hidden="true" />
@@ -64,8 +74,8 @@ export function InvitationIntro({ wedding, ready = false, onComplete }: Invitati
         {date && <p className={styles.date}>{date}</p>}
         <p className={styles.message}>With love, we invite you to share our special day.</p>
       </div>
-      <p className={styles.status} role="status">{ready ? "Opening your invitation…" : "Preparing your invitation…"}</p>
-      {onComplete && <button type="button" className={styles.skip} disabled={!ready} onClick={onComplete}>Skip intro</button>}
+      <p className={styles.status} role="status">{ready ? "Press Enter or tap anywhere to open" : "Preparing your invitation…"}</p>
+      {onComplete && <button type="button" className={styles.skip} disabled={!ready} onClick={(event) => { event.stopPropagation(); onComplete(); }}>Skip intro</button>}
     </section>
   );
 }

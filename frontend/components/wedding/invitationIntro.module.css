@@ -20,8 +20,8 @@
 .frame { position: absolute; inset: clamp(.75rem, 2vw, 1.75rem); border: 1px solid color-mix(in srgb, var(--intro-gold) 65%, transparent); pointer-events: none; }
 .frame::after { content: ""; position: absolute; inset: 6px; border: 1px solid color-mix(in srgb, var(--intro-gold) 22%, transparent); }
 .flowers { position: absolute; width: clamp(13rem, 35vw, 32rem); aspect-ratio: 1.45; background: url("/wedding/floral-corner.webp") bottom right / contain no-repeat; opacity: .75; pointer-events: none; z-index: -1; }
-.flowersTop { top: 0; left: 0; transform: rotate(180deg); }
-.flowersBottom { right: 0; bottom: 0; }
+.flowersTop { top: 0; right: 0; transform: rotate(180deg); }
+.flowersBottom { left: 0; bottom: 0; }
 .content { position: relative; width: min(100%, 66rem); text-align: center; }
 .crest { position: relative; display: grid; place-items: center; width: 5rem; height: 5rem; margin: 0 auto 1.8rem; border: 1px solid var(--intro-gold); border-radius: 50%; color: var(--intro-accent); animation: appear 1s ease both; }
 .crest::before { content: ""; position: absolute; inset: 5px; border: 1px solid color-mix(in srgb, var(--intro-gold) 40%, transparent); border-radius: 50%; }

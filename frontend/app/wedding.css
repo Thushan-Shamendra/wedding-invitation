@@ -156,13 +156,17 @@
 }
 
 .wedding-nav-inner { min-height: var(--wedding-nav-height); display: flex; align-items: center; justify-content: space-between; gap: 1.4rem; }
-.wedding-site .wedding-brand { display: inline-flex; align-items: center; gap: .65rem; font-weight: 600; font-size: clamp(.95rem, 2vw, 1.19rem); }
+.wedding-site .wedding-brand { display: inline-flex; align-items: center; gap: .65rem; padding: 0; border: 0; background: transparent; color: inherit; font-weight: 600; font-size: clamp(.95rem, 2vw, 1.19rem); text-align: left; }
 .wedding-brand .wedding-hearts { flex: none; font-size: 1.42rem; }
 .wedding-nav nav { display: flex; align-items: center; gap: clamp(1rem, 2.3vw, 2.25rem); }
-.wedding-nav nav a {
+.wedding-nav nav :is(a, button) {
   display: flex;
   align-items: center;
   min-height: var(--wedding-nav-height);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
   position: relative;
   font-size: .66rem;
   font-weight: 750;
@@ -171,9 +175,9 @@
   white-space: nowrap;
 }
 
-.wedding-nav nav a:is(:hover, [aria-current]) { color: var(--wedding-accent); }
-.wedding-nav nav a::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--wedding-accent); transform: scaleX(0); }
-.wedding-nav nav a:is(:hover, :focus-visible, [aria-current])::after { transform: scaleX(1); }
+.wedding-nav nav :is(a, button):is(:hover, [aria-current]) { color: var(--wedding-accent); }
+.wedding-nav nav :is(a, button)::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--wedding-accent); transform: scaleX(0); }
+.wedding-nav nav :is(a, button):is(:hover, :focus-visible, [aria-current])::after { transform: scaleX(1); }
 .wedding-menu-button { display: none; }
 
 .wedding-hero {
@@ -233,8 +237,84 @@
 .wedding-countdown-unit { display: flex; flex-direction: column-reverse; align-items: center; justify-content: center; gap: .2rem; padding: clamp(.5rem, 1.65vw, 1.15rem) .15rem; border-radius: min(18px, var(--wedding-radius)); }
 .wedding-countdown-unit dt { color: var(--wedding-muted); font-size: clamp(.56rem, 1vw, .68rem); letter-spacing: .1em; text-transform: uppercase; }
 .wedding-countdown-unit dd { font-family: var(--wedding-serif); font-size: clamp(1.85rem, 3.75vw, 3.15rem); line-height: 1.1; font-variant-numeric: tabular-nums; }
-.wedding-countdown .wedding-countdown-message { display: inline-flex; align-items: center; gap: .65rem; padding: .8rem 1rem; margin-top: 1rem; }
-.wedding-countdown-message svg { width: 1rem; color: var(--wedding-accent); flex: none; }
+.wedding-countdown-celebration {
+  display: grid;
+  place-items: center;
+  min-height: clamp(18rem, 34vw, 24rem);
+  padding-block: clamp(2.8rem, 6vw, 4.5rem);
+}
+.wedding-celebration {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  max-width: 38rem;
+}
+.wedding-celebration-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--wedding-gold);
+  margin-bottom: clamp(.75rem, 1.8vw, 1.1rem);
+}
+.wedding-celebration-icon svg {
+  width: clamp(2rem, 4vw, 2.5rem);
+  height: clamp(2rem, 4vw, 2.5rem);
+}
+.wedding-countdown .wedding-celebration-eyebrow {
+  margin-top: 0;
+  color: var(--wedding-accent);
+  font-size: clamp(.65rem, 1.05vw, .76rem);
+  font-weight: 700;
+  letter-spacing: .2em;
+  line-height: 1.45;
+  text-transform: uppercase;
+}
+.wedding-site .wedding-celebration-title {
+  margin-top: .55rem;
+  font-family: var(--wedding-serif);
+  font-size: clamp(2rem, 4.6vw, 3.25rem);
+  font-weight: 500;
+  line-height: 1.14;
+  letter-spacing: -.03em;
+  color: var(--wedding-ink);
+}
+.wedding-celebration-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .85rem;
+  width: min(14rem, 65%);
+  margin: clamp(1rem, 2.4vw, 1.4rem) auto;
+  color: var(--wedding-gold);
+}
+.wedding-celebration-divider::before,
+.wedding-celebration-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--wedding-line);
+}
+.wedding-celebration-divider svg {
+  flex: none;
+  width: .95rem;
+  height: .95rem;
+}
+.wedding-countdown .wedding-celebration-message {
+  margin-top: 0;
+  max-width: 32rem;
+  color: var(--wedding-muted);
+  font-size: clamp(.92rem, 1.4vw, 1.02rem);
+  line-height: 1.68;
+}
+.wedding-countdown .wedding-celebration-date {
+  margin-top: clamp(.85rem, 2vw, 1.15rem);
+  color: var(--wedding-accent);
+  font-family: var(--wedding-serif);
+  font-size: clamp(.95rem, 1.5vw, 1.1rem);
+  letter-spacing: .04em;
+}
 
 .wedding-couple-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 2.3vw, 1.65rem); position: relative; }
 .wedding-profile { position: relative; isolation: isolate; padding: .5rem clamp(1rem, 3vw, 2.15rem) 1.65rem; text-align: center; }
@@ -359,14 +439,31 @@
 .wedding-footer::after { inset: auto 0 0 auto; transform: scaleX(-1); }
 .wedding-footer .wedding-hearts { font-size: 1.65rem; }
 .wedding-footer-names { font-size: clamp(1.3rem, 2.75vw, 2rem); margin: .44rem auto; max-width: 70%; }
-.wedding-footer-message { font: italic 500 .94rem/1.5 var(--wedding-serif); color: var(--wedding-muted); margin: .38rem auto 0; max-width: min(65%, 46ch); overflow-wrap: anywhere; }
+.wedding-footer-message-row { display: inline-flex; align-items: center; justify-content: center; gap: .42rem; margin: .38rem auto 0; max-width: min(85%, 50ch); }
+.wedding-footer-message { font: italic 500 .94rem/1.5 var(--wedding-serif); color: var(--wedding-muted); margin: 0; overflow-wrap: anywhere; }
+.wedding-admin-link { display: inline-flex; align-items: center; justify-content: center; flex: none; padding: .2rem; border-radius: 999px; color: var(--wedding-muted); opacity: .65; transition: color .2s, opacity .2s; }
+.wedding-admin-link:is(:hover, :focus-visible) { color: var(--wedding-accent); opacity: 1; }
+.wedding-admin-link svg { width: .85rem; height: .85rem; stroke-width: 1.9; }
 
 @keyframes wedding-rise-in {
   from { opacity: 0; transform: translateY(22px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes wedding-celebration-fade {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .wedding-celebration {
+    animation: wedding-celebration-fade .9s cubic-bezier(.22, 1, .36, 1) both;
+  }
+
+  .wedding-celebration > [data-wedding-revealed="true"] {
+    animation: none;
+  }
+
   .wedding-hero-content > :not(h1),
   .wedding-hero-content h1 > span {
     animation: wedding-rise-in 1s cubic-bezier(.22, 1, .36, 1) both;
@@ -399,8 +496,8 @@
 
   .wedding-button { transition: background-color .2s, box-shadow .25s, translate .25s; }
   .wedding-button svg { transition: translate .25s; }
-  .wedding-nav nav a { transition: color .2s; }
-  .wedding-nav nav a::after { transition: transform .25s ease; }
+  .wedding-nav nav :is(a, button) { transition: color .2s; }
+  .wedding-nav nav :is(a, button)::after { transition: transform .25s ease; }
   .wedding-card { transition: translate .3s ease, box-shadow .3s ease; }
 }
 
@@ -420,8 +517,8 @@
   .wedding-menu-button svg { width: 1.3rem; height: 1.3rem; }
   .wedding-nav nav { display: none; position: absolute; inset: 100% 0 auto; padding: .45rem var(--wedding-gutter); background: var(--wedding-card-bg); border-bottom: 1px solid var(--wedding-border); box-shadow: var(--wedding-shadow); }
   .wedding-nav nav[data-open="true"] { display: grid; gap: 0; }
-  .wedding-nav nav a { min-height: 42px; }
-  .wedding-nav nav a[aria-current]::after { display: none; }
+  .wedding-nav nav :is(a, button) { min-height: 42px; }
+  .wedding-nav nav :is(a, button)[aria-current]::after { display: none; }
 }
 
 @media (max-width: 620px) {

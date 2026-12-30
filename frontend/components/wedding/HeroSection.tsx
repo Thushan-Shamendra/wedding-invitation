@@ -1,5 +1,8 @@
+"use client";
+
 import { ArrowRight, CalendarDays, MapPin } from "lucide-react";
 import { formatWeddingDate } from "@/utils/formatters";
+import { scrollToSection } from "@/utils/invitation";
 
 interface HeroSectionProps {
   invitationHeading?: string;
@@ -39,8 +42,8 @@ export function HeroSection({
           {invitationMessage?.trim() || "We warmly invite you to celebrate our union with family and friends."}
         </p>
         <div className="wedding-actions">
-          <a className="wedding-button wedding-button-gold" href="#couple">View Our Wedding <ArrowRight aria-hidden="true" /></a>
-          <a className="wedding-button wedding-button-outline" href="#rsvp"><CalendarDays aria-hidden="true" /> RSVP Information</a>
+          <button type="button" className="wedding-button wedding-button-gold" onClick={() => scrollToSection("couple")}>View Our Wedding <ArrowRight aria-hidden="true" /></button>
+          <button type="button" className="wedding-button wedding-button-outline" onClick={() => scrollToSection("rsvp")}><CalendarDays aria-hidden="true" /> RSVP Information</button>
         </div>
       </div>
     </section>

@@ -15,6 +15,14 @@ const nextConfig: NextConfig = {
         ? "https://wedding-invitation-dto2.vercel.app"
         : "http://localhost:3000"),
   },
+  async rewrites() {
+    return ["home", "couple", "details", "venue", "schedule", "rsvp"].map(
+      (section) => ({
+        source: `/${section}`,
+        destination: "/",
+      })
+    );
+  },
 };
 
 export default nextConfig;

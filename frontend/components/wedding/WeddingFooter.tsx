@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { Lock } from "lucide-react";
 import { formatWeddingDate } from "@/utils/formatters";
 import { Hearts } from "./Hearts";
 
@@ -18,7 +20,17 @@ export function WeddingFooter({ brideName, groomName, weddingDate, footerMessage
         <Hearts />
         <p className="wedding-footer-names">{coupleNames}</p>
         {formattedDate && <p className="wedding-eyebrow">{formattedDate}</p>}
-        <p className="wedding-footer-message">{footerMessage?.trim() || "With love and gratitude"}</p>
+        <div className="wedding-footer-message-row">
+          <p className="wedding-footer-message">{footerMessage?.trim() || "With love and gratitude"}</p>
+          <Link
+            href="/admin"
+            className="wedding-admin-link"
+            aria-label="Admin Login"
+            title="Admin Login"
+          >
+            <Lock aria-hidden="true" />
+          </Link>
+        </div>
       </div>
     </footer>
   );

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
+import { getSectionIdFromPathname, scrollToSection, updateSectionUrl } from "@/utils/invitation";
 import { Hearts } from "./Hearts";
 
 interface WeddingNavbarProps {
@@ -15,7 +16,7 @@ interface WeddingNavbarProps {
 
 export function WeddingNavbar({ brideName, groomName, hasDetails, hasVenue, hasSchedule, hasGallery }: WeddingNavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeLink, setActiveLink] = useState("#home");
+  const [activeLink, setActiveLink] = useState("home");
   const headerRef = useRef<HTMLElement>(null);
   const brandName = [brideName?.trim(), groomName?.trim()].filter(Boolean).join(" & ") || "Our Wedding";
 
@@ -46,7 +47,7 @@ export function WeddingNavbar({ brideName, groomName, hasDetails, hasVenue, hasS
       if (window.scrollY > 0 && Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 2) {
         current = sections[sections.length - 1];
       }
-      setActiveLink(`#${current.id}`);
+      setActiveLink(current.id);
     };
     const scheduleUpdate = () => {
       if (frame !== undefined) return;
@@ -55,11 +56,46 @@ export function WeddingNavbar({ brideName, groomName, hasDetails, hasVenue, hasS
         updateLink();
       });
     };
+    const handleHash = () => {
+      const hashId = window.location.hash.replace(/^#/, "");
+      if (hashId && sections.some((section) => section.id === hashId)) {
+        scrollToSection(hashId, { instant: true, historyMode: "replace" });
+      }
+      scheduleUpdate();
+    };
+    const handleInitialLocation = () => {
+      const hashId = window.location.hash.replace(/^#/, "");
+      if (hashId && sections.some((section) => section.id === hashId)) {
+        scrollToSection(hashId, { instant: true, historyMode: "replace" });
+        scheduleUpdate();
+        return;
+      }
 
-    scheduleUpdate();
+      const pathId = getSectionIdFromPathname(window.location.pathname);
+      if (pathId && sections.some((section) => section.id === pathId)) {
+        if (pathId !== "home") {
+          scrollToSection(pathId, { instant: true, historyMode: "none" });
+        } else if (window.location.hash) {
+          updateSectionUrl("home", "replace");
+        }
+      } else if (window.location.pathname === "/") {
+        updateSectionUrl("home", "replace");
+      }
+      scheduleUpdate();
+    };
+    const handlePopState = () => {
+      const pathId = getSectionIdFromPathname(window.location.pathname) || "home";
+      if (sections.some((section) => section.id === pathId)) {
+        scrollToSection(pathId, { historyMode: "none" });
+      }
+      scheduleUpdate();
+    };
+
+    handleInitialLocation();
     window.addEventListener("scroll", scheduleUpdate, { passive: true });
     window.addEventListener("resize", scheduleUpdate);
-    window.addEventListener("hashchange", scheduleUpdate);
+    window.addEventListener("hashchange", handleHash);
+    window.addEventListener("popstate", handlePopState);
     // Re-evaluate after photos load or switching gallery tabs changes the layout.
     const resizeObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(scheduleUpdate) : null;
     const site = headerRef.current?.closest("main");
@@ -70,28 +106,34 @@ export function WeddingNavbar({ brideName, groomName, hasDetails, hasVenue, hasS
     return () => {
       window.removeEventListener("scroll", scheduleUpdate);
       window.removeEventListener("resize", scheduleUpdate);
-      window.removeEventListener("hashchange", scheduleUpdate);
+      window.removeEventListener("hashchange", handleHash);
+      window.removeEventListener("popstate", handlePopState);
       resizeObserver?.disconnect();
       if (frame !== undefined) window.cancelAnimationFrame(frame);
     };
   }, [hasDetails, hasVenue, hasSchedule]);
 
   const navLinks = [
-    { label: "Home", href: "#home" },
-    { label: "Our Story", href: "#couple" },
-    ...(hasDetails ? [{ label: "Details", href: "#details" }] : []),
-    ...(hasVenue ? [{ label: "Venue", href: "#venue" }] : []),
-    ...(hasSchedule ? [{ label: hasGallery ? "Program & Gallery" : "Schedule", href: "#schedule" }] : []),
-    { label: "RSVP", href: "#rsvp" },
+    { label: "Home", id: "home" },
+    { label: "Our Story", id: "couple" },
+    ...(hasDetails ? [{ label: "Details", id: "details" }] : []),
+    ...(hasVenue ? [{ label: "Venue", id: "venue" }] : []),
+    ...(hasSchedule ? [{ label: hasGallery ? "Program & Gallery" : "Schedule", id: "schedule" }] : []),
+    { label: "RSVP", id: "rsvp" },
   ];
+
+  const handleNavigate = (id: string) => {
+    setMobileMenuOpen(false);
+    scrollToSection(id);
+  };
 
   return (
     <header ref={headerRef} className="wedding-nav">
       <div className="wedding-container wedding-nav-inner">
-        <a className="wedding-brand" href="#home" onClick={() => setMobileMenuOpen(false)}>
+        <button className="wedding-brand" type="button" onClick={() => handleNavigate("home")}>
           <Hearts />
           <span>{brandName}</span>
-        </a>
+        </button>
         <button
           className="wedding-menu-button"
           type="button"
@@ -103,15 +145,15 @@ export function WeddingNavbar({ brideName, groomName, hasDetails, hasVenue, hasS
           {mobileMenuOpen ? <X /> : <Menu />}
         </button>
         <nav id="wedding-navigation" aria-label="Main navigation" data-open={mobileMenuOpen}>
-          {navLinks.map(({ label, href }) => (
-            <a
-              key={href}
-              href={href}
-              aria-current={activeLink === href ? "location" : undefined}
-              onClick={() => setMobileMenuOpen(false)}
+          {navLinks.map(({ label, id }) => (
+            <button
+              key={id}
+              type="button"
+              aria-current={activeLink === id ? "location" : undefined}
+              onClick={() => handleNavigate(id)}
             >
               {label}
-            </a>
+            </button>
           ))}
         </nav>
       </div>

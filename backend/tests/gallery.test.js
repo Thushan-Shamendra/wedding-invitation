@@ -16,7 +16,8 @@ function jpeg(size = 16) {
 const validUpload = () => ({ image: jpeg(), thumbnail: jpeg(), caption: "Our day", order: 2, positionX: 25, positionY: 80 });
 const document = (values) => ({ ...values, toObject() { const { toObject, ...data } = this; return data; } });
 
-async function withApi(run) {
+async function withApi(run, count = () => 0) {
+  mock.method(GalleryPhoto, "countDocuments", count);
   const app = express();
   app.use("/api/gallery", galleryRoutes);
   const server = await new Promise((resolve) => { const listener = app.listen(0, "127.0.0.1", () => resolve(listener)); });
@@ -38,6 +39,20 @@ async function withApi(run) {
 }
 
 afterEach(() => mock.restoreAll());
+
+test("only one upload can take the last gallery slot", async () => {
+  let count = 19;
+  mock.method(GalleryPhoto, "create", async (values) => {
+    await new Promise(resolve => setTimeout(resolve, 25));
+    count++;
+    return document(values);
+  });
+  await withApi(async request => {
+    const results = await Promise.all([1, 2].map(() => request("", "POST", validUpload())));
+    assert.deepEqual(results.map(r => r.status).sort(), [201, 409]);
+    assert.equal(count, 20);
+  }, () => count);
+});
 
 test("gallery writes require admin authentication before parsing uploads or changing data", async () => {
   const create = mock.method(GalleryPhoto, "create", async () => assert.fail("Unauthorized write"));

@@ -34,6 +34,10 @@ const getPhotos = async (req, res) => {
   }
 };
 
+const PHOTO_LIMIT = 20;
+// Serialize the count and insert when uploads overlap on this server.
+let pendingUpload = Promise.resolve();
+
 const createPhoto = async (req, res) => {
   let values;
   try {
@@ -46,7 +50,13 @@ const createPhoto = async (req, res) => {
     return res.status(400).json({ success: false, message: error.message });
   }
   try {
-    const photo = await GalleryPhoto.create({ ...values, image: req.body.image, thumbnail: req.body.thumbnail });
+    const upload = pendingUpload.then(async () => {
+      if (await GalleryPhoto.countDocuments() >= PHOTO_LIMIT) return null;
+      return GalleryPhoto.create({ ...values, image: req.body.image, thumbnail: req.body.thumbnail });
+    });
+    pendingUpload = upload.then(() => {}, () => {});
+    const photo = await upload;
+    if (!photo) return res.status(409).json({ success: false, message: "Gallery full. Remove a photo before adding another." });
     res.status(201).json({ success: true, data: publicPhoto(photo) });
   } catch {
     res.status(500).json({ success: false, message: "Could not upload this photo. Please try again." });

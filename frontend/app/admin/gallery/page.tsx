@@ -91,6 +91,9 @@ export default function GalleryPage() {
     } finally { setSaving(false); }
   }
 
+  const limit = 20;
+  const full = photos.length >= limit;
+  const percent = Math.min(100, Math.round(photos.length / limit * 100));
   const preview = upload?.image || (editing ? galleryService.imageUrl(editing) : "");
 
   return (
@@ -102,11 +105,23 @@ export default function GalleryPage() {
             <p className="mt-2 max-w-xl text-base text-[#746E66]">Add your favourite photos and choose their order and framing on the invitation.</p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link href="/?preview=true#schedule" target="_blank" className="inline-flex items-center gap-2 rounded-lg border border-[#E8E3DA] bg-white px-4 py-2.5 text-sm font-medium"><Eye size={17} /> Preview invitation</Link>
-            <Button onClick={() => openEditor()} disabled={loading || !!loadError || busy} leftIcon={<ImagePlus size={18} />}>Add photo</Button>
+            <Link href="/schedule?preview=true" target="_blank" className="inline-flex items-center gap-2 rounded-lg border border-[#E8E3DA] bg-white px-4 py-2.5 text-sm font-medium"><Eye size={17} /> Preview invitation</Link>
+            <Button onClick={() => openEditor()} disabled={loading || !!loadError || busy || full} leftIcon={<ImagePlus size={18} />}>Add photo</Button>
           </div>
         </div>
 
+        {!loading && !loadError && (
+          <div className="rounded-xl border border-[#E8E3DA] bg-white p-4 text-sm">
+            <div className="flex justify-between font-medium" aria-live="polite">
+              <span>{photos.length} / {limit} photos</span>
+              <span className="text-[#876326]">{percent}% full</span>
+            </div>
+            <div role="progressbar" aria-label="Gallery capacity" aria-valuenow={percent} className="mt-2 h-2 overflow-hidden rounded-full bg-[#F3EEE5]">
+              <div className="h-full rounded-full bg-[#C9A96E] transition-all" style={{ width: `${percent}%` }} />
+            </div>
+            {full && <p className="mt-2 text-[#746E66]">Gallery full. Remove a photo before adding another.</p>}
+          </div>
+        )}
         {notice && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">{notice}</p>}
         {error && !editorOpen && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">{error}</p>}
         {loading ? <p role="status" className="py-12 text-center text-[#746E66]">Loading gallery…</p> : loadError ? (
@@ -120,7 +135,7 @@ export default function GalleryPage() {
           </div>
         ) : (
           <>
-            <p className="text-sm text-[#746E66]">{photos.length} {photos.length === 1 ? "photo" : "photos"} · Lower display orders appear first. Photos with the same order appear in upload order.</p>
+            <p className="text-sm text-[#746E66]">Lower display orders appear first. Photos with the same order appear in upload order.</p>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {photos.map((photo, index) => (
                 <article key={photo._id} className="overflow-hidden rounded-2xl border border-[#E8E3DA] bg-white shadow-xs">
